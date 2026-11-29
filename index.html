@@ -113,6 +113,7 @@ body.overlay-mode #extraToolsPanel{display:block}body.overlay-mode #matchHistory
 #obsOverlay{display:none}
 body.overlay-mode{background:transparent!important;overflow:hidden;color:#fff}
 body.overlay-mode #overall-wrapper{position:fixed;top:var(--obs-height);left:0;width:100%;height:calc(100vh - var(--obs-height));min-height:240px;overflow-y:auto;overflow-x:hidden;background:var(--bg);z-index:1;-webkit-overflow-scrolling:touch}
+body.overlay-mode #overall-wrapper{padding-bottom:150px;background:transparent}
 body.overlay-mode #overall-wrapper>header{position:relative}
 body.overlay-mode #overall-wrapper>main{max-width:1200px;margin:auto;padding:9px}
 body.overlay-mode #toast{z-index:1000}
@@ -207,7 +208,7 @@ body.overlay-mode #overall-wrapper textarea{font-size:20px!important}
 </head>
 <body>
 <div id="overall-wrapper">
-<header><h1>マリオカートワールド<br>サバイバルモード<br>自動得点集計ツール</h1><div class="version-label">Version 1.0.2</div><p>① ゲーム内配点　／　② 順位・配点集計　／　③ 個人点集計</p><div id="saveStatus" class="save-note">入力内容はこのブラウザに自動保存されます。</div><button type="button" id="copyObsUrlTop" class="header-url-button">OBS URLをコピー</button></header>
+<header><h1>マリオカートワールド<br>サバイバルモード<br>自動得点集計ツール</h1><div class="version-label">Version 1.0.3</div><p>① ゲーム内配点　／　② 順位・配点集計　／　③ 個人点集計</p><div id="saveStatus" class="save-note">入力内容はこのブラウザに自動保存されます。</div><button type="button" id="copyObsUrlTop" class="header-url-button">OBS URLをコピー</button></header>
 <main>
   <section id="obsPastePanel" class="panel obs-paste-panel">
     <h2>順位表示のコピーを貼り付け</h2>
@@ -216,7 +217,7 @@ body.overlay-mode #overall-wrapper textarea{font-size:20px!important}
 1位 A：120点
 2位 B：80点（-40）
 走ったラリー：アイス"></textarea>
-    <div class="actions"><button id="applyObsPaste" class="primary">反映</button><button id="clearObsPaste">ライブ集計に戻す</button></div>
+    <div class="actions"><button id="applyObsPaste" class="primary">反映</button></div>
     <div id="obsPasteStatus" class="status">コピー文章を貼り付けて「反映」を押してください。</div>
   </section>
   <section class="panel" id="extraToolsPanel">
@@ -321,7 +322,7 @@ body.overlay-mode #overall-wrapper textarea{font-size:20px!important}
   </div>
 </section>
 
-<section class="panel" id="matchHistoryPanel"><h2>試合履歴</h2><p class="note">各試合のラリー名とチーム別得点を確認できます。</p><div id="matchHistory">入力すると履歴が表示されます。</div></section>
+<section class="panel" id="matchHistoryPanel"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">試合履歴</h2><button class="primary" id="copyHistorySummary">履歴をコピー</button></div><p class="note">各試合のラリー名とチーム別得点を確認できます。</p><div id="matchHistory">入力すると履歴が表示されます。</div></section>
 <section id="pcGuide" class="panel help-panel">
   <h2>PCでの操作方法</h2>
   <p>入力内容は、このブラウザに自動保存されます。</p>
@@ -342,6 +343,15 @@ body.overlay-mode #overall-wrapper textarea{font-size:20px!important}
 
 <section id="changelog" class="panel help-panel">
   <h2>変更履歴</h2>
+  <h3>ver 1.0.3</h3>
+  <ul>
+    <li>0試合目のOBS表示に対応</li>
+    <li>ライブ集計に戻すボタンを削除</li>
+    <li>Overlay画面下部に余白を追加</li>
+    <li>Room形式のラウンジ名簿解析を修正</li>
+    <li>一括登録失敗時に検出人数を表示</li>
+    <li>試合履歴コピー機能を追加</li>
+  </ul>
   <h3>ver 1.0.2</h3>
   <ul>
     <li>コピー用文章の試合表示を「3/5試合目」形式へ変更</li>
@@ -566,7 +576,58 @@ function snapshotForUndo(){return JSON.stringify({state,externalOverlayData,obsP
 function rememberUndo(){const snap=snapshotForUndo();if(snap===lastUndoSnapshot)return;universalUndo.push(lastUndoSnapshot||snap);if(universalUndo.length>25)universalUndo.shift();lastUndoSnapshot=snap;$('undoUniversal').disabled=universalUndo.length===0;}
 function restoreUniversalUndo(){if(!universalUndo.length){showToast('戻せる操作がありません');return;}const snap=universalUndo.pop();try{const obj=JSON.parse(snap);Object.assign(state,obj.state);externalOverlayData=obj.externalOverlayData||null;obsPrefs=obj.obsPrefs||obsPrefs;syncSettingsFromState();renderTeamNamesA();renderMatchesA();renderTeamNamesB();renderRankTableB();ensurePlayersC();renderTeamNamesC();renderCustomPointsC();renderIndividualTableC();updateA();updateB();updateC();renderOverlay();applyObsPrefs();$('undoUniversal').disabled=!universalUndo.length;lastUndoSnapshot=snapshotForUndo();showToast('直前の入力を戻しました');}catch(e){showToast('取り消しに失敗しました');}}
 function applyObsPrefs(){const el=$('obsOverlay');document.documentElement.style.setProperty('--obs-height',`${obsPrefs.height}px`);if(!el)return;el.style.setProperty('--obs-font',`${obsPrefs.font}px`);el.style.setProperty('--obs-alpha',String(obsPrefs.opacity/100));el.style.setProperty('--obs-scale',`${obsPrefs.scale}%`);el.style.setProperty('--obs-top',`${obsPrefs.top}px`);el.style.width=`${obsPrefs.scale}%`;el.style.left='50%';el.style.transform=`translate(-50%, ${obsPrefs.top}px)`;el.style.transformOrigin='top center';}
-function renderMatchHistory(){const cfg=state.activeTeamMode==='B'?state.B:(state.activeTeamMode==='C'?state.C:state.A);const mode=state.activeTeamMode||'A';let rows=[];for(let m=0;m<cfg.matchCount;m++){let entries=[];if(mode==='A'){cfg.names.slice(0,cfg.teamCount).forEach((n,i)=>{const score=num(cfg.matches[m]?.scores?.[i]);if(score!==null)entries.push(`${teamName(cfg,i)} ${score}点`);});}else if(mode==='B'){const totals=Array(cfg.teamCount).fill(0);(cfg.matches[m]?.teams||[]).forEach((t,r)=>{if(t!==''&&Number(t)>=0&&Number(t)<cfg.teamCount)totals[Number(t)]+=selectedPoints()[r]||0;});entries=totals.map((v,i)=>`${teamName(cfg,i)} ${v}点`);}else{const res=calculateIndividualC();const totals=Array(cfg.teamCount).fill(0);state.C.players.forEach((p,i)=>{const r=num(p.ranks[m]);if(r!==null&&r>=1&&r<=24)totals[individualTeamIndex(i)]+=selectedPointsC()[r-1]||0;});entries=totals.map((v,i)=>`${displayTeamNameC(i)} ${v}点`);}const rally=(cfg.matches[m]?.rally||'').trim();if(rally||entries.some(x=>!x.endsWith('0点')||x.includes(' 0点')))rows.push(`<tr><td>${m+1}</td><td>${esc(rally||'—')}</td><td>${esc(entries.join(' ／ ')||'未入力')}</td></tr>`);} $('matchHistory').innerHTML=rows.length?`<div class="table-wrap"><table><thead><tr><th>試合</th><th>ラリー</th><th>チーム別得点</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`:'入力すると履歴が表示されます。';}
+function getMatchHistoryRows(){
+ const cfg=state.activeTeamMode==='B'?state.B:(state.activeTeamMode==='C'?state.C:state.A);
+ const mode=state.activeTeamMode||'A';
+ const rows=[];
+ for(let m=0;m<cfg.matchCount;m++){
+  const match=cfg.matches[m]||{};
+  const rally=String(match.rally||'').trim();
+  let hasInput=!!rally;
+  let entries=[];
+  if(mode==='A'){
+   const scores=Array.isArray(match.scores)?match.scores:[];
+   hasInput=hasInput||scores.some(v=>String(v??'').trim()!=='');
+   entries=Array.from({length:cfg.teamCount},(_,i)=>{
+    const score=num(scores[i]??'');
+    return score===null?null:`${teamName(cfg,i)} ${score}点`;
+   }).filter(Boolean);
+  }else if(mode==='B'){
+   const assignments=Array.isArray(match.teams)?match.teams:[];
+   hasInput=hasInput||assignments.some(v=>String(v??'').trim()!=='');
+   const totals=Array(cfg.teamCount).fill(0);
+   assignments.forEach((team,rank)=>{
+    if(team!==''&&team!==null&&Number.isInteger(Number(team))&&Number(team)>=0&&Number(team)<cfg.teamCount){
+     totals[Number(team)]+=selectedPoints()[rank]||0;
+    }
+   });
+   entries=totals.map((value,i)=>`${teamName(cfg,i)} ${value}点`);
+  }else{
+   hasInput=hasInput||state.C.players.some(p=>String(p.ranks?.[m]??'').trim()!=='');
+   const totals=Array(cfg.teamCount).fill(0);
+   state.C.players.forEach((player,i)=>{
+    const rank=num(player.ranks?.[m]??'');
+    if(rank!==null&&Number.isInteger(rank)&&rank>=1&&rank<=24){
+     totals[individualTeamIndex(i)]+=selectedPointsC()[rank-1]||0;
+    }
+   });
+   entries=totals.map((value,i)=>`${displayTeamNameC(i)} ${value}点`);
+  }
+  if(hasInput)rows.push({match:m+1,rally:rally||'—',entries});
+ }
+ return rows;
+}
+function renderMatchHistory(){
+ const rows=getMatchHistoryRows();
+ $('matchHistory').innerHTML=rows.length
+  ?`<div class="table-wrap"><table><thead><tr><th>試合</th><th>ラリー</th><th>チーム別得点</th></tr></thead><tbody>${rows.map(row=>`<tr><td>${row.match}</td><td>${esc(row.rally)}</td><td>${esc(row.entries.join(' ／ ')||'未入力')}</td></tr>`).join('')}</tbody></table></div>`
+  :'入力すると履歴が表示されます。';
+}
+function makeHistorySummaryText(){
+ const rows=getMatchHistoryRows();
+ if(!rows.length)return 'コピーする試合履歴がありません。';
+ return rows.map(row=>`${row.match}試合目: ${row.rally} / ${row.entries.join(' / ')||'未入力'}`).join('\n');
+}
 function parseLoungeRoster(text){
  const raw=String(text??'');
  const winner=raw.match(/^\s*Winner:\s*(FFA|(\d+)\s*v\s*(\d+))\s*$/im);
@@ -616,14 +677,23 @@ function parseRoomTeamRoster(raw){
  for(const line of raw.split(/\r?\n/)){
   const m=line.trim().match(/^`?(\d+)\.`?\s+(.+?)\s*$/);
   if(!m)continue;
-  const rank=Number(m[1]);if(!Number.isInteger(rank)||rank<1||rank>4)continue;
-  const members=m[2].split(/\s*,\s*/).map(name=>name.trim().replace(/^`|`$/g,'')).filter(Boolean);
+  const rank=Number(m[1]);
+  if(!Number.isInteger(rank)||rank<1||rank>4)continue;
+  const memberText=m[2].replace(/\s*\(\s*[\d,]+\s+MMR\s*\)\s*$/i,'').trim();
+  const members=memberText.split(/\s*,\s*/).map(name=>name.trim().replace(/^`|`$/g,'')).filter(Boolean);
   rows.push({rank,members});
  }
  rows.sort((a,b)=>a.rank-b.rank);
- if(rows.length!==4||rows.some((row,i)=>row.rank!==i+1||row.members.length!==6))return {error:'Room形式を検出しましたが、4チーム×6人の24名を読み取れませんでした。各順位行に6人の名前をカンマ区切りで記載した形式を貼り付けてください。'};
  const names=rows.flatMap(row=>row.members);
- if(names.length!==24||names.some(name=>!name))return {error:'Room形式の名簿を24人分に整理できませんでした。'};
+ if(names.length!==24){
+  return {error:`Room形式では${names.length}人を検出しました。24人必要です。4行それぞれに6人の名前があるか確認してください。`};
+ }
+ if(rows.length!==4||rows.some((row,i)=>row.rank!==i+1)){
+  return {error:`Room形式では24人を検出しましたが、1位から4位までの順位行を確認できませんでした。`};
+ }
+ if(rows.some(row=>row.members.length!==6)){
+  return {error:'Room形式では24人を検出しましたが、各順位行を6人ずつにする必要があります。'};
+ }
  return {names,teamCount:4,teamSize:6,modeLabel:'6v6',lounge:true,rosterFormat:'room-team'};
 }
 function classifyBulkNames(text){
@@ -670,7 +740,7 @@ function applyBulkNames(){
  renderTeamNamesC();renderIndividualTableC();updateC();
  $('bulkNames').value='';
  $('bulkNamesStatus').className='status good';
- if(parsed.modeLabel&&names.length===24)$('bulkNamesStatus').textContent=`${parsed.modeLabel}形式を認識しました。24名を登録しました。`;
+ if(parsed.modeLabel&&names.length===24)$('bulkNamesStatus').textContent=`${parsed.modeLabel==='6v6'?'6v6':parsed.modeLabel==='FFA'?'FFA':parsed.modeLabel}形式を認識しました。24名を登録しました。`;
  else if(parsed.lounge)$('bulkNamesStatus').textContent=`${parsed.modeLabel}のチーム分けとプレイヤー名24名を登録しました。`;
  else $('bulkNamesStatus').textContent=`プレイヤー名${names.length}名を登録しました。`;
  showToast(`${names.length}名を登録しました`);
@@ -678,7 +748,7 @@ function applyBulkNames(){
 function attachV17Tools(){
  lastUndoSnapshot=snapshotForUndo();
  document.addEventListener('change',e=>{if(e.target.matches('input,textarea,select')&&!['bulkNames','obsPasteInput'].includes(e.target.id))rememberUndo();},true);
- document.addEventListener('click',e=>{if(e.target.closest('button')&&!['undoUniversal','copyA','copyB','copyC','copyObsUrl','copyObsUrlTop'].includes(e.target.id))rememberUndo();},true);
+ document.addEventListener('click',e=>{if(e.target.closest('button')&&!['undoUniversal','copyA','copyB','copyC','copyObsUrl','copyObsUrlTop','copyHistorySummary'].includes(e.target.id))rememberUndo();},true);
  $('undoUniversal').addEventListener('click',restoreUniversalUndo);$('applyBulkNames').addEventListener('click',applyBulkNames);
  $('obsFontSize').value=String(obsPrefs.font);$('obsOpacity').value=String(obsPrefs.opacity);$('obsTop').value=String(obsPrefs.top);$('obsScale').value=String(obsPrefs.scale);$('obsHeight').value=String(obsPrefs.height);updateBulkNamesPreview();
  [['obsFontSize','font'],['obsOpacity','opacity'],['obsTop','top'],['obsScale','scale'],['obsHeight','height']].forEach(([id,key])=>$(id).addEventListener('input',()=>{obsPrefs[key]=Number($(id).value);applyObsPrefs();saveState();}));
@@ -919,7 +989,7 @@ function parseRankingCopy(text){
  const head=lines.find(line=>/【\s*\d+\s*(?:\/\s*\d+\s*)?試合目\s*】/.test(line));
  if(!head)return null;
  const hm=head.match(/【\s*(\d+)\s*(?:\/\s*(\d+)\s*)?試合目\s*】\s*(.*)$/);if(!hm)return null;
- const latestMatch=Number(hm[1]);if(!Number.isInteger(latestMatch)||latestMatch<1||latestMatch>100)return null;
+ const latestMatch=Number(hm[1]);if(!Number.isInteger(latestMatch)||latestMatch<0||latestMatch>100)return null;
  const items=[];
  for(const line of lines){
   const m=line.match(/^(\d+)\s*位\s+(.+?)：\s*([+-]?\d[\d,]*)\s*点(?:[（(].*?[）)])?$/);
@@ -947,7 +1017,6 @@ function applyExternalOverlayFromCopy(){
  externalOverlayData=parsed;$('obsPasteInput').value='';$('obsPasteStatus').className='status good';$('obsPasteStatus').textContent=`OBS表示に反映しました：${parsed.latestMatch}/${parsed.matchCount}試合／${parsed.items.length}チーム`;
  renderOverlay();saveState();
 }
-function clearExternalOverlay(){externalOverlayData=null;$('obsPasteInput').value='';$('obsPasteStatus').className='status';$('obsPasteStatus').textContent='ライブ集計に戻しました。';saveState();renderOverlay();showToast('ライブ集計に戻しました');}
 
 function startOverlayMode(){
  document.body.classList.add('overlay-mode');
@@ -1071,7 +1140,7 @@ $('rankTable').addEventListener('keydown',e=>{
 });
 $('rankTable').addEventListener('click',e=>{const button=e.target.closest('.reset-match-b');if(!button)return;const m=Number(button.dataset.match);if(!Number.isInteger(m)||!state.B.matches[m])return;if(!confirm(`${m+1}試合目のラリー名とチーム割り当てをリセットしますか？`))return;const old=state.B.matches[m];pushUndo({type:'match',m,old:{rally:old.rally,scores:old.scores.slice(),teams:old.teams.slice()}});state.B.matches[m]={rally:'',scores:Array(state.B.teamCount).fill(''),teams:Array(24).fill('')};renderRankTableB();updateB();showToast(`${m+1}試合目をリセットしました`);});
 // Buttons
-$('copyA').addEventListener('click',()=>copyOutput($('outputA')));$('copyB').addEventListener('click',()=>copyOutput($('outputB')));$('copyC').addEventListener('click',()=>copyOutput($('outputC')));$('copyObsUrl').addEventListener('click',()=>copyPlainText($('obsBrowserUrl').textContent,'OBSブラウザソースURLをコピーしました'));$('copyObsUrlTop').addEventListener('click',()=>copyPlainText($('obsBrowserUrl').textContent,'OBSブラウザソースURLをコピーしました'));$('applyObsPaste').addEventListener('click',applyExternalOverlayFromCopy);$('clearObsPaste').addEventListener('click',clearExternalOverlay);$('refreshA').addEventListener('click',updateA);$('refreshB').addEventListener('click',updateB);$('undoB').addEventListener('click',undoLastB);
+$('copyA').addEventListener('click',()=>copyOutput($('outputA')));$('copyB').addEventListener('click',()=>copyOutput($('outputB')));$('copyC').addEventListener('click',()=>copyOutput($('outputC')));$('copyHistorySummary').addEventListener('click',()=>{const text=makeHistorySummaryText();if(text==='コピーする試合履歴がありません。'){showToast(text);return;}copyPlainText(text,'試合履歴をコピーしました');});$('copyObsUrl').addEventListener('click',()=>copyPlainText($('obsBrowserUrl').textContent,'OBSブラウザソースURLをコピーしました'));$('copyObsUrlTop').addEventListener('click',()=>copyPlainText($('obsBrowserUrl').textContent,'OBSブラウザソースURLをコピーしました'));$('applyObsPaste').addEventListener('click',applyExternalOverlayFromCopy);$('refreshA').addEventListener('click',updateA);$('refreshB').addEventListener('click',updateB);$('undoB').addEventListener('click',undoLastB);
 
 $('clearA').addEventListener('click',()=>{if(!confirm('ゲーム内配点の全試合の得点とラリー名をリセットしますか？'))return;state.A.matches.forEach(m=>{m.rally='';m.scores=Array(state.A.teamCount).fill('');});renderMatchesA();updateA();showToast('ゲーム内配点をリセットしました');});
 $('clearB').addEventListener('click',()=>{if(!confirm('②の全試合のチーム割り当てとラリー名をリセットしますか？'))return;pushUndo({type:'allB',old:state.B.matches.map(m=>({rally:m.rally,scores:m.scores.slice(),teams:m.teams.slice()}))});state.B.matches.forEach(m=>{m.rally='';m.teams=Array(24).fill('');});renderRankTableB();updateB();showToast('②の入力をリセットしました');});
