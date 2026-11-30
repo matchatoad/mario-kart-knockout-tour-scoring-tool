@@ -167,6 +167,8 @@ body.overlay-mode #obsOverlay{display:block}
 #obsPastePanel{display:none}
 #obsPasteInput{font-family:ui-monospace,Consolas,monospace;min-height:96px;font-size:14px}
 body.overlay-mode #obsPastePanel{display:block}
+/* ver 1.0.6: keep a clear crop/interaction gap below the fixed OBS scoreboard. */
+body.overlay-mode #obsPastePanel{margin-top:56px}
 body.overlay-mode #pcGuide{display:none}
 /* OBS interaction area: larger controls and text for reliable selection. The broadcast overlay itself is unchanged. */
 body.overlay-mode #overall-wrapper{font-size:17px}
@@ -208,7 +210,7 @@ body.overlay-mode #overall-wrapper textarea{font-size:20px!important}
 </head>
 <body>
 <div id="overall-wrapper">
-<header><h1>マリオカートワールド<br>サバイバルモード<br>自動得点集計ツール</h1><div class="version-label">Version 1.0.5</div><p>① ゲーム内配点　／　② 順位・配点集計　／　③ 個人点集計</p><div id="saveStatus" class="save-note">入力内容はこのブラウザに自動保存されます。</div><button type="button" id="copyObsUrlTop" class="header-url-button">OBS URLをコピー</button></header>
+<header><h1>マリオカートワールド<br>サバイバルモード<br>自動得点集計ツール</h1><div class="version-label">Version 1.0.6</div><p>① ゲーム内配点　／　② 順位・配点集計　／　③ 個人点集計</p><div id="saveStatus" class="save-note">入力内容はこのブラウザに自動保存されます。</div><button type="button" id="copyObsUrlTop" class="header-url-button">OBS URLをコピー</button></header>
 <main>
   <section id="obsPastePanel" class="panel obs-paste-panel">
     <h2>順位表示のコピーを貼り付け</h2>
@@ -354,6 +356,14 @@ D 0点
 
 <section id="changelog" class="panel help-panel">
   <h2>変更履歴</h2>
+  <h3>ver 1.0.6</h3>
+  <ul>
+    <li>個人点集計の一括登録処理を再修正</li>
+    <li>Room形式からチーム数とチーム人数を正しく判定するよう改善</li>
+    <li>RandomBot Scoreboard形式からチーム形式を判定するよう改善</li>
+    <li>FFA、2v2、3v3、4v4、6v6、8v8、12v12形式の自動判定を修正</li>
+    <li>Overlay画面のOBS表示部と操作エリアの間隔を拡大</li>
+  </ul>
   <h3>ver 1.0.5</h3>
   <ul>
     <li>通常コピーで0試合目出力に対応</li>
@@ -715,36 +725,58 @@ function parseRoomTeamRoster(raw){
  return {names,teamCount,teamSize,modeLabel,lounge:true,rosterFormat:'room-team'};
 }
 function parseRandomBotRoster(raw){
- const match=String(raw??'').match(/\/scoreboard\s+\d+\s+([^`\r\n]+)/i);
+ const source=String(raw??'');
+ if(!/RandomBot Scoreboard:/i.test(source))return null;
+ const lines=source.split(/\r?\n/).map(line=>line.replace(/`/g,'').trim()).filter(Boolean);
+ const heading=lines.findIndex(line=>/RandomBot Scoreboard:/i.test(line));
+ const body=heading>=0?lines.slice(heading+1):lines;
+ const commandLine=body.find(line=>/^\/?scoreboard\b/i.test(line));
+ const commandMatch=commandLine?.match(/^\/?scoreboard\s+(\d+)(?:\s+(.+))?$/i);
+ let teamCount=24,teamSize=1,modeLabel='FFA';
+ if(commandMatch){
+  teamCount=Number(commandMatch[1]);
+  if(!allowedC.includes(teamCount)||24%teamCount!==0){
+   return {error:`RandomBot Scoreboardの/scoreboard値「${commandMatch[1]}」からチーム形式を判定できません。24、12、8、6、4、3、2のいずれかを指定してください。`,detected:0};
+  }
+  teamSize=24/teamCount;
+  modeLabel=teamSize===1?'FFA':`${teamSize}v${teamSize}`;
+ }
  let names=[];
- if(match)names=bulkNameTokens(match[1]);
- else{
-  const lines=String(raw??'').split(/\r?\n/).map(line=>line.replace(/`/g,'').trim()).filter(Boolean);
-  const heading=lines.findIndex(line=>/RandomBot Scoreboard:/i.test(line));
-  const body=heading>=0?lines.slice(heading+1):[];
+ const inlineNames=commandMatch?.[2]?.trim();
+ if(inlineNames)names=bulkNameTokens(inlineNames);
+ if(!names.length){
   const ranked=body.map(line=>line.match(/^(\d+)\.\s+(.+?)\s*$/)).filter(Boolean);
-  if(ranked.length)names=ranked.sort((a,b)=>Number(a[1])-Number(b[1])).map(row=>row[2].replace(/\s*\(\s*[\d,]+\s+MMR\s*\)\s*$/i,'').trim()).filter(Boolean);
-  else names=body.filter(line=>!/^\/?scoreboard\b/i.test(line)).flatMap(line=>bulkNameTokens(line));
+  if(ranked.length){
+   names=ranked.sort((a,b)=>Number(a[1])-Number(b[1]))
+    .map(row=>row[2].replace(/\s*\(\s*[\d,]+\s+MMR\s*\)\s*$/i,'').trim())
+    .filter(name=>name&&!/^Room\s+\d+/i.test(name));
+  }else{
+   names=body.filter(line=>!/^\/?scoreboard\b/i.test(line)&&
+      !/^RandomBot Scoreboard:?$/i.test(line)&&
+      !/^Room\s+\d+(?:\s+MMR\b.*)?$/i.test(line)&&
+      !/^\d+\s+MMR\b/i.test(line))
+    .flatMap(line=>bulkNameTokens(line));
+  }
  }
  const detected=names.length;
  if(detected!==24)return {error:`RandomBot Scoreboard形式では${detected}人を検出しました。24人必要です。24人分の名前が含まれるScoreboard全文を貼り付けてください。`,detected};
- return {names,teamCount:24,teamSize:1,modeLabel:'FFA',lounge:false,rosterFormat:'randombot'};
+ return {names,teamCount,teamSize,modeLabel,lounge:false,rosterFormat:'randombot'};
 }
 function classifyBulkNames(text){
  const raw=String(text??'').trim();
  if(!raw)return {names:[],detected:0};
- // 1. Room MMR: 24 individual players -> FFA
+ // 1. Room MMR: an individual 24-player ranking is FFA.
  const roomMmr=parseRoomMmrRoster(raw);if(roomMmr)return roomMmr;
- // 2. Room team format: infer the number and size of teams from 24 names
+ // 2. Room team format: rank-row count determines team count; names per row determine team size.
  const roomTeams=parseRoomTeamRoster(raw);if(roomTeams)return roomTeams;
- // 3. Winner format: declared FFA/team size plus ranked roster rows
- const lounge=parseLoungeRoster(raw);if(lounge)return lounge;
- // 4. RandomBot scoreboard: a flat 24-player roster -> FFA
+ // 3. RandomBot Scoreboard: /scoreboard N determines team count before names are parsed.
  if(/RandomBot Scoreboard:/i.test(raw))return parseRandomBotRoster(raw);
+ // 4. Winner format: use its explicit FFA / NvN declaration.
+ const lounge=parseLoungeRoster(raw);if(lounge)return lounge;
  if(/\bWinner:|Room\s+\d+/i.test(raw))return {error:'ラウンジ形式を検出しましたが、名簿を解析できませんでした。順位行と24人分の名前を含む全文を貼り付けてください。',detected:0};
- // 5. Ordinary newline/comma-separated roster. An unlabelled 24-player list is FFA.
+ // 5. An unlabelled list has no team metadata, so it is treated as FFA.
  const names=raw.split(/[\r\n,、]+/).map(value=>value.trim().replace(/^\d+[.)]\s*/,'').replace(/^`|`$/g,'').trim()).filter(Boolean);
- if(names.length!==24)return {error:`${names.length}人検出しました。24人必要です。1人1行、またはカンマ区切りで24人分を貼り付けてください。`,detected:names.length};
+ if(names.length!==24)return {error:`${names.length}人検出しました。24人必要です。チーム情報がない場合はFFAとして扱うため、1人1行またはカンマ区切りで24人分を貼り付けてください。`,detected:names.length};
  return {names,teamCount:24,teamSize:1,modeLabel:'FFA',lounge:false,rosterFormat:'plain'};
 }
 function updateBulkNamesPreview(){
@@ -768,8 +800,8 @@ function applyBulkNames(){
  if(!Number.isInteger(parsed.teamCount)||!allowedC.includes(parsed.teamCount)||24%parsed.teamCount!==0){$('bulkNamesStatus').className='status bad';$('bulkNamesStatus').textContent='チーム構成を判定できませんでした。対応形式の名簿を貼り付けてください。';showToast('チーム構成を判定できませんでした');return;}
  rememberUndo();ensurePlayersC();
  state.C.teamCount=parsed.teamCount;
+ state.C.players=Array.from({length:24},(_,i)=>state.C.players[i]||{name:'',ranks:[]});
  for(let i=0;i<24;i++)state.C.players[i].name=names[i];
- if(state.C.players.length!==24)state.C.players=state.C.players.slice(0,24);
  $('teamCountC').value=String(state.C.teamCount);
  state.activeTeamMode='C';
  renderTeamNamesC();renderIndividualTableC();updateC();
