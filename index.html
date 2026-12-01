@@ -210,7 +210,7 @@ body.overlay-mode #overall-wrapper textarea{font-size:20px!important}
 </head>
 <body>
 <div id="overall-wrapper">
-<header><h1>マリオカートワールド<br>サバイバルモード<br>自動得点集計ツール</h1><div class="version-label">Version 1.0.9</div><p>① ゲーム内配点　／　② 順位・配点集計　／　③ 個人点集計</p><div id="saveStatus" class="save-note">入力内容はこのブラウザに自動保存されます。</div><button type="button" id="copyObsUrlTop" class="header-url-button">OBS URLをコピー</button></header>
+<header><h1>マリオカートワールド<br>サバイバルモード<br>自動得点集計ツール</h1><div class="version-label">Version 1.0.10</div><p>① ゲーム内配点　／　② 順位・配点集計　／　③ 個人点集計</p><div id="saveStatus" class="save-note">入力内容はこのブラウザに自動保存されます。</div><button type="button" id="copyObsUrlTop" class="header-url-button">OBS URLをコピー</button></header>
 <main>
   <section id="obsPastePanel" class="panel obs-paste-panel">
     <h2>順位表示のコピーを貼り付け</h2>
@@ -240,6 +240,9 @@ D 0点
     </div>
     <div class="row"><div class="field"><label for="obsTop">OBS表示位置（上からpx）</label><input id="obsTop" type="number" min="0" max="1800" value="8"></div><div class="field"><label for="obsScale">OBS表示幅（%）</label><input id="obsScale" type="range" min="50" max="100" value="86"></div></div>
     <div class="row"><div class="field"><label for="obsHeight">OBS高さ</label><input id="obsHeight" type="range" min="180" max="450" value="260"></div></div>
+    <div class="row">
+      <div class="field"><label><input type="checkbox" id="showTeamColors" checked> チームカラー表示</label></div>
+    </div>
   </section>
 <nav aria-label="集計モード">
   <button class="tab active" data-tab="teamSection">① ゲーム内配点</button>
@@ -352,6 +355,15 @@ D 0点
 
 <section id="changelog" class="panel help-panel">
   <h2>変更履歴</h2>
+  <h3>ver 1.0.10</h3>
+  <ul>
+    <li>コピー用テキストからチームカラー表記を削除</li>
+    <li>Overlayとの互換性を改善</li>
+    <li>Overlay専用のチームカラー表示機能を追加</li>
+    <li>2チーム・3チーム・4チーム戦でカラー表示に対応</li>
+    <li>チームカラー表示のON/OFF設定を追加</li>
+    <li>Overlayページの0試合目コピーボタンが存在しないことを確認し、通常ページのコピー機能を維持</li>
+  </ul>
   <h3>ver 1.0.9</h3>
   <ul>
     <li>個人点集計の一括登録処理を再設計</li>
@@ -479,7 +491,7 @@ let saveStatusTimer=null;
 let externalOverlayData=null;
 let universalUndo=[];
 let lastUndoSnapshot='';
-let obsPrefs={font:72,opacity:58,top:8,scale:86,height:260};
+let obsPrefs={font:72,opacity:58,top:8,scale:86,height:260,showTeamColors:true};
 function showToast(message){const el=$('toast');if(!el)return;el.textContent=message;el.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1800);}
 function loadSavedState(){
  try{
@@ -560,10 +572,9 @@ function rankTeams(items){const sorted=items.slice().sort((a,b)=>b.score-a.score
 function rallyList(cfg){return cfg.matches.slice(0,cfg.matchCount).map(m=>(m.rally||'').trim()).filter(Boolean);}
 function latestUsedIndexA(cfg){for(let i=cfg.matchCount-1;i>=0;i--){const m=cfg.matches[i];if((m.rally||'').trim()||m.scores.some(v=>String(v??'').trim()!==''))return i;}return -1;}
 function latestUsedIndexB(cfg){for(let i=cfg.matchCount-1;i>=0;i--){const m=cfg.matches[i];if((m.rally||'').trim()||m.teams.some(v=>String(v??'').trim()!==''))return i;}return -1;}
-const teamColorCopyLabels=['赤','青','黄','緑','紫','橙','水','桃','茶','灰','黄緑','藍'];
+// コピー用テキストにはチームカラーを含めない。色はOverlay描画時だけ適用する。
 function teamCopyName(name,index,teamCount){
- if(Number(teamCount)===24)return String(name??'');
- return `${teamColorCopyLabels[index%teamColorCopyLabels.length]||''}${String(name??'')}`;
+ return String(name??'');
 }
 function makeZeroMatchCopy(matchCount,names){
  return [`【0/${matchCount}試合目】`,'',...names.map(name=>`${name} 0点`),'','走ったラリー：'].join('\n');
@@ -767,8 +778,9 @@ function attachV17Tools(){
  document.addEventListener('change',e=>{if(e.target.matches('input,textarea,select')&&!['bulkNames','obsPasteInput'].includes(e.target.id))rememberUndo();},true);
  document.addEventListener('click',e=>{if(e.target.closest('button')&&!['undoUniversal','copyA','copyB','copyC','copyObsUrl','copyObsUrlTop','copyHistorySummary'].includes(e.target.id))rememberUndo();},true);
  $('undoUniversal').addEventListener('click',restoreUniversalUndo);$('applyBulkNames').addEventListener('click',applyBulkNames);
- $('obsFontSize').value=String(obsPrefs.font);$('obsOpacity').value=String(obsPrefs.opacity);$('obsTop').value=String(obsPrefs.top);$('obsScale').value=String(obsPrefs.scale);$('obsHeight').value=String(obsPrefs.height);updateBulkNamesPreview();
+ $('obsFontSize').value=String(obsPrefs.font);$('obsOpacity').value=String(obsPrefs.opacity);$('obsTop').value=String(obsPrefs.top);$('obsScale').value=String(obsPrefs.scale);$('obsHeight').value=String(obsPrefs.height);$('showTeamColors').checked=obsPrefs.showTeamColors!==false;updateBulkNamesPreview();
  [['obsFontSize','font'],['obsOpacity','opacity'],['obsTop','top'],['obsScale','scale'],['obsHeight','height']].forEach(([id,key])=>$(id).addEventListener('input',()=>{obsPrefs[key]=Number($(id).value);applyObsPrefs();saveState();}));
+ $('showTeamColors').addEventListener('change',()=>{obsPrefs.showTeamColors=$('showTeamColors').checked;renderOverlay();saveState();});
  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{renderMatchHistory();}));
 }
 
@@ -977,7 +989,7 @@ function normalizeOverlayData(raw){
 function renderOverlay(){
  if(!document.body.classList.contains('overlay-mode'))return;
  const data=overlayTotals(),ranked=rankTeams(data.items);
- const useTeamColors=data.items.length>=2&&data.items.length<=4;
+ const useTeamColors=obsPrefs.showTeamColors!==false&&[2,3,4].includes(data.items.length);
  const parts=[];
  ranked.forEach((r,i)=>{
   const teamColor=useTeamColors?` data-team-color="${r.index}"`:'';
