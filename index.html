@@ -60,15 +60,13 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 [data-team-color="1"]{--team-color:#3478e5;--team-tint:#edf4ff;--team-ink:#1e4f9b}
 [data-team-color="2"]{--team-color:#e2b400;--team-tint:#fff9d9;--team-ink:#695500}
 [data-team-color="3"]{--team-color:#259a55;--team-tint:#eaf8ef;--team-ink:#176438}
-[data-team-color="4"]{--team-color:#8b5cf6;--team-tint:#f3efff;--team-ink:#5b21b6}
-[data-team-color="5"]{--team-color:#ea580c;--team-tint:#fff1e8;--team-ink:#9a3412}
-[data-team-color="6"]{--team-color:#0891b2;--team-tint:#e6faff;--team-ink:#155e75}
-[data-team-color="7"]{--team-color:#db2777;--team-tint:#fff0f7;--team-ink:#9d174d}
-[data-team-color="8"]{--team-color:#8b5e3c;--team-tint:#f6eee7;--team-ink:#654321}
-[data-team-color="9"]{--team-color:#64748b;--team-tint:#f1f5f9;--team-ink:#334155}
-[data-team-color="10"]{--team-color:#65a30d;--team-tint:#f4fce5;--team-ink:#3f6212}
-[data-team-color="11"]{--team-color:#4f46e5;--team-tint:#eef2ff;--team-ink:#3730a3}
 .team-name-chip{display:inline-block;border-left:4px solid var(--team-color,#cbd2dc);padding:2px 5px 2px 7px;background:var(--team-tint,#f7f8fa);color:var(--team-ink,#202631);border-radius:3px;font-weight:650}
+.team-color-settings{margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+.team-color-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.team-color-setting{display:grid;grid-template-columns:minmax(0,1fr) minmax(96px,120px);gap:8px;align-items:center;padding:7px;border:1px solid var(--line);border-radius:7px;background:#fafbfc}
+.team-color-setting label{font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.team-color-setting select{font-size:13px;padding:6px}
+#showTeamColors:disabled{opacity:.55}
 .labelA{border-left:4px solid var(--team-color,#cbd2dc);padding-left:7px;background:var(--team-tint,#fff)}
 .scoreA[data-team-color]{border-color:var(--team-color,#cbd2dc);background:var(--team-tint,#fff)}
 #rankTable input.rank-team[data-team-color]{background:var(--team-tint,#fff);border-color:var(--team-color,#cbd2dc);color:var(--team-ink,#202631);font-weight:700}
@@ -127,6 +125,11 @@ body.overlay-mode #obsOverlay{display:block}
 #obsOverlay .obs-team[data-team-color="1"]{background:rgba(52,120,229,.30);border-top:8px solid #3478e5;border-left:0}
 #obsOverlay .obs-team[data-team-color="2"]{background:rgba(226,180,0,.34);border-top:8px solid #e2b400;border-left:0}
 #obsOverlay .obs-team[data-team-color="3"]{background:rgba(37,154,85,.30);border-top:8px solid #259a55;border-left:0}
+#obsOverlay .obs-team[data-team-color="red"]{background:#fee2e2;border:2px solid #e5484d;color:#7f1d1d;text-shadow:none}
+#obsOverlay .obs-team[data-team-color="blue"]{background:#dbeafe;border:2px solid #3478e5;color:#1e3a8a;text-shadow:none}
+#obsOverlay .obs-team[data-team-color="yellow"]{background:#fff2bf;border:2px solid #e2b400;color:#6b4f00;text-shadow:none}
+#obsOverlay .obs-team[data-team-color="green"]{background:#dcfce7;border:2px solid #259a55;color:#14532d;text-shadow:none}
+#obsOverlay .obs-team[data-team-color] .obs-team-name{border-bottom-color:rgba(0,0,0,.16)}
 .obs-team-name{font-size:clamp(24px,4.2vw,58px);font-weight:800;line-height:1.15;padding:0 2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:2px solid rgba(255,255,255,.22)}
 .obs-team-score{font-size:clamp(34px,5.3vw,76px);font-weight:800;line-height:1.15;padding:2px 2px 0;font-variant-numeric:tabular-nums;white-space:nowrap}
 .obs-gap{position:absolute;top:88%;transform:translate(-50%,-50%);z-index:5;min-width:64px;padding:2px 7px;border-radius:7px;background:rgba(235,235,235,.58);border:1px solid rgba(255,255,255,.35);font-size:clamp(18px,2.6vw,38px);font-weight:850;line-height:1.1;text-align:center;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -210,7 +213,7 @@ body.overlay-mode #overall-wrapper textarea{font-size:20px!important}
 </head>
 <body>
 <div id="overall-wrapper">
-<header><h1>マリオカートワールド<br>サバイバルモード<br>自動得点集計ツール</h1><div class="version-label">Version 1.0.10</div><p>① ゲーム内配点　／　② 順位・配点集計　／　③ 個人点集計</p><div id="saveStatus" class="save-note">入力内容はこのブラウザに自動保存されます。</div><button type="button" id="copyObsUrlTop" class="header-url-button">OBS URLをコピー</button></header>
+<header><h1>マリオカートワールド<br>サバイバルモード<br>自動得点集計ツール</h1><div class="version-label">Version 1.0.11</div><p>① ゲーム内配点　／　② 順位・配点集計　／　③ 個人点集計</p><div id="saveStatus" class="save-note">入力内容はこのブラウザに自動保存されます。</div><button type="button" id="copyObsUrlTop" class="header-url-button">OBS URLをコピー</button></header>
 <main>
   <section id="obsPastePanel" class="panel obs-paste-panel">
     <h2>順位表示のコピーを貼り付け</h2>
@@ -242,6 +245,12 @@ D 0点
     <div class="row"><div class="field"><label for="obsHeight">OBS高さ</label><input id="obsHeight" type="range" min="180" max="450" value="260"></div></div>
     <div class="row">
       <div class="field"><label><input type="checkbox" id="showTeamColors" checked> チームカラー表示</label></div>
+    </div>
+    <p id="teamColorUnavailableNote" class="note hidden">この形式ではチームカラーを使用できません。カラー設定は6v6・8v8・12v12で利用できます。</p>
+    <div id="teamColorSettings" class="team-color-settings hidden">
+      <h3>チーム別カラー割り当て</h3>
+      <p class="note">チーム名ごとに色を設定します。未設定の場合は標準表示になります。色は3つの集計モードで共通です。</p>
+      <div id="teamColorRows" class="team-color-rows"></div>
     </div>
   </section>
 <nav aria-label="集計モード">
@@ -355,6 +364,15 @@ D 0点
 
 <section id="changelog" class="panel help-panel">
   <h2>変更履歴</h2>
+  <h3>ver 1.0.11</h3>
+  <ul>
+    <li>Overlayのチームカラーをチーム名ごとの割り当て方式に変更</li>
+    <li>カラー候補を従来の赤・青・黄・緑の4色に統一</li>
+    <li>6v6・8v8・12v12のみカラー設定欄とカラー表示を有効化</li>
+    <li>3つの集計モードでカラー設定を共有し、localStorageに保存・復元</li>
+    <li>順位変動後もチーム名に紐づく色を維持し、改名時の自動引継ぎを行わない仕様に変更</li>
+    <li>コピー出力は従来形式を維持し、Overlayの0試合目コピーボタンなしを維持</li>
+  </ul>
   <h3>ver 1.0.10</h3>
   <ul>
     <li>コピー用テキストからチームカラー表記を削除</li>
@@ -491,7 +509,8 @@ let saveStatusTimer=null;
 let externalOverlayData=null;
 let universalUndo=[];
 let lastUndoSnapshot='';
-let obsPrefs={font:72,opacity:58,top:8,scale:86,height:260,showTeamColors:true};
+const TEAM_COLOR_VALUES=['red','blue','yellow','green'];
+let obsPrefs={font:72,opacity:58,top:8,scale:86,height:260,showTeamColors:true,teamColors:Object.create(null)};
 function showToast(message){const el=$('toast');if(!el)return;el.textContent=message;el.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1800);}
 function loadSavedState(){
  try{
@@ -499,7 +518,7 @@ function loadSavedState(){
   if(!raw){for(const key of PREVIOUS_STORAGE_KEYS){raw=localStorage.getItem(key);if(raw){sourceKey=key;break;}}}
   if(!raw)return false;
   const saved=JSON.parse(raw);if(!saved||!saved.state)return false;
-  if(saved.obsPrefs&&typeof saved.obsPrefs==='object'){obsPrefs={...obsPrefs,...saved.obsPrefs};if(Number(saved.obsPrefs.font)===42)obsPrefs.font=56;if(Number(saved.obsPrefs.font)===56)obsPrefs.font=72;if(Number(saved.obsPrefs.scale)===100)obsPrefs.scale=86;obsPrefs.height=Math.min(450,Math.max(180,Number(obsPrefs.height)||260));}
+  if(saved.obsPrefs&&typeof saved.obsPrefs==='object'){obsPrefs={...obsPrefs,...saved.obsPrefs};obsPrefs.teamColors=normalizeTeamColors(saved.obsPrefs.teamColors);if(Number(saved.obsPrefs.font)===42)obsPrefs.font=56;if(Number(saved.obsPrefs.font)===56)obsPrefs.font=72;if(Number(saved.obsPrefs.scale)===100)obsPrefs.scale=86;obsPrefs.height=Math.min(450,Math.max(180,Number(obsPrefs.height)||260));}
   for(const key of ['A','B']){
    const src=saved.state[key];if(!src)continue;const dst=state[key];
    const allowed=key==='A'?allowedA:allowedB;
@@ -556,6 +575,35 @@ function saveState(){
 loadSavedState();
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function teamName(cfg,i){return (cfg.names[i]||'').trim()||String.fromCharCode(65+i);}
+function normalizeTeamColors(raw){
+ const clean=Object.create(null);
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))return clean;
+ Object.keys(raw).forEach(name=>{const color=raw[name];if(name&&name.length<=40&&TEAM_COLOR_VALUES.includes(color))clean[name]=color;});
+ return clean;
+}
+function activeTeamConfig(){return state.activeTeamMode==='B'?state.B:(state.activeTeamMode==='C'?state.C:state.A);}
+function isTeamColorModeEligible(){const teamCount=externalOverlayData?.items?.length??activeTeamConfig().teamCount;return [2,3,4].includes(Number(teamCount));}
+function teamColorForName(name){const color=obsPrefs.teamColors?.[String(name??'')];return TEAM_COLOR_VALUES.includes(color)?color:'';}
+function refreshTeamColorSettings(){
+ const section=$('teamColorSettings'),rows=$('teamColorRows'),note=$('teamColorUnavailableNote'),toggle=$('showTeamColors');
+ if(!section||!rows||!toggle)return;
+ const eligible=isTeamColorModeEligible(),cfg=activeTeamConfig();
+ section.classList.toggle('hidden',!eligible);
+ if(note)note.classList.toggle('hidden',eligible);
+ toggle.disabled=!eligible;
+ toggle.checked=obsPrefs.showTeamColors!==false;
+ if(!eligible){rows.innerHTML='';return;}
+ const names=Array.from(new Set(Array.from({length:cfg.teamCount},(_,i)=>teamName(cfg,i))));
+ rows.innerHTML=names.map((name,index)=>{
+  const selected=teamColorForName(name);
+  return `<div class="team-color-setting"><label for="teamColorSetting${index}">${esc(name)}</label><select id="teamColorSetting${index}" data-team-name="${esc(name)}"><option value="" ${selected===''?'selected':''}>未設定（標準表示）</option><option value="red" ${selected==='red'?'selected':''}>赤</option><option value="blue" ${selected==='blue'?'selected':''}>青</option><option value="yellow" ${selected==='yellow'?'selected':''}>黄</option><option value="green" ${selected==='green'?'selected':''}>緑</option></select></div>`;
+ }).join('');
+ rows.querySelectorAll('select').forEach(select=>select.addEventListener('change',()=>{
+  const name=select.dataset.teamName,color=select.value;
+  if(TEAM_COLOR_VALUES.includes(color))obsPrefs.teamColors[name]=color;else delete obsPrefs.teamColors[name];
+  saveState();renderOverlay();
+ }));
+}
 function num(v){if(String(v??'').trim()==='')return null;const n=Number(v);return Number.isFinite(n)?n:null;}
 function makeMatch(teamCount){return {rally:'',scores:Array(teamCount).fill(''),teams:Array(24).fill('')};}
 function ensureMatches(cfg,key){while(cfg.matches.length<cfg.matchCount)cfg.matches.push(makeMatch(cfg.teamCount));cfg.matches=cfg.matches.slice(0,cfg.matchCount);cfg.matches.forEach(m=>{if(!Array.isArray(m.scores))m.scores=[];if(!Array.isArray(m.teams))m.teams=Array(24).fill('');while(m.scores.length<cfg.teamCount)m.scores.push('');while(m.teams.length<24)m.teams.push('');});}
@@ -622,7 +670,7 @@ function renderTeamNamesC(){
  for(let i=0;i<cfg.teamCount;i++){
   const d=document.createElement('div');d.className='field team-name-field team-color-field';if(i<12)d.dataset.teamColor=String(i);
   d.innerHTML=`<label for="nameC${i}">チーム${i+1}名（${24/cfg.teamCount}人）</label><input id="nameC${i}" maxlength="40" value="${esc(teamName(cfg,i))}">`;
-  box.appendChild(d);d.querySelector('input').addEventListener('input',e=>{cfg.names[i]=e.target.value;updateIndividualTeamLabelsC();updateC();});
+  box.appendChild(d);d.querySelector('input').addEventListener('input',e=>{cfg.names[i]=e.target.value;updateIndividualTeamLabelsC();refreshTeamColorSettings();updateC();});
  }
  $('rosterCountsC').textContent=`各チーム ${24/cfg.teamCount}人 ／ 合計24人。プレイヤー一覧の上から順にチームへ割り当てます。`;
 }
@@ -630,7 +678,7 @@ function renderTeamNamesC(){
 // v17 universal undo, history, settings, and bulk-name tools
 function snapshotForUndo(){return JSON.stringify({state,externalOverlayData,obsPrefs});}
 function rememberUndo(){const snap=snapshotForUndo();if(snap===lastUndoSnapshot)return;universalUndo.push(lastUndoSnapshot||snap);if(universalUndo.length>25)universalUndo.shift();lastUndoSnapshot=snap;$('undoUniversal').disabled=universalUndo.length===0;}
-function restoreUniversalUndo(){if(!universalUndo.length){showToast('戻せる操作がありません');return;}const snap=universalUndo.pop();try{const obj=JSON.parse(snap);Object.assign(state,obj.state);externalOverlayData=obj.externalOverlayData||null;obsPrefs=obj.obsPrefs||obsPrefs;syncSettingsFromState();renderTeamNamesA();renderMatchesA();renderTeamNamesB();renderRankTableB();ensurePlayersC();renderTeamNamesC();renderCustomPointsC();renderIndividualTableC();updateA();updateB();updateC();renderOverlay();applyObsPrefs();$('undoUniversal').disabled=!universalUndo.length;lastUndoSnapshot=snapshotForUndo();showToast('直前の入力を戻しました');}catch(e){showToast('取り消しに失敗しました');}}
+function restoreUniversalUndo(){if(!universalUndo.length){showToast('戻せる操作がありません');return;}const snap=universalUndo.pop();try{const obj=JSON.parse(snap);Object.assign(state,obj.state);externalOverlayData=obj.externalOverlayData||null;obsPrefs=obj.obsPrefs||obsPrefs;obsPrefs.teamColors=normalizeTeamColors(obsPrefs.teamColors);syncSettingsFromState();renderTeamNamesA();renderMatchesA();renderTeamNamesB();renderRankTableB();ensurePlayersC();renderTeamNamesC();renderCustomPointsC();renderIndividualTableC();updateA();updateB();updateC();refreshTeamColorSettings();renderOverlay();applyObsPrefs();$('undoUniversal').disabled=!universalUndo.length;lastUndoSnapshot=snapshotForUndo();showToast('直前の入力を戻しました');}catch(e){showToast('取り消しに失敗しました');}}
 function applyObsPrefs(){const el=$('obsOverlay');document.documentElement.style.setProperty('--obs-height',`${obsPrefs.height}px`);if(!el)return;el.style.setProperty('--obs-font',`${obsPrefs.font}px`);el.style.setProperty('--obs-alpha',String(obsPrefs.opacity/100));el.style.setProperty('--obs-scale',`${obsPrefs.scale}%`);el.style.setProperty('--obs-top',`${obsPrefs.top}px`);el.style.width=`${obsPrefs.scale}%`;el.style.left='50%';el.style.transform=`translate(-50%, ${obsPrefs.top}px)`;el.style.transformOrigin='top center';}
 function getMatchHistoryRows(){
  const cfg=state.activeTeamMode==='B'?state.B:(state.activeTeamMode==='C'?state.C:state.A);
@@ -778,7 +826,7 @@ function attachV17Tools(){
  document.addEventListener('change',e=>{if(e.target.matches('input,textarea,select')&&!['bulkNames','obsPasteInput'].includes(e.target.id))rememberUndo();},true);
  document.addEventListener('click',e=>{if(e.target.closest('button')&&!['undoUniversal','copyA','copyB','copyC','copyObsUrl','copyObsUrlTop','copyHistorySummary'].includes(e.target.id))rememberUndo();},true);
  $('undoUniversal').addEventListener('click',restoreUniversalUndo);$('applyBulkNames').addEventListener('click',applyBulkNames);
- $('obsFontSize').value=String(obsPrefs.font);$('obsOpacity').value=String(obsPrefs.opacity);$('obsTop').value=String(obsPrefs.top);$('obsScale').value=String(obsPrefs.scale);$('obsHeight').value=String(obsPrefs.height);$('showTeamColors').checked=obsPrefs.showTeamColors!==false;updateBulkNamesPreview();
+ $('obsFontSize').value=String(obsPrefs.font);$('obsOpacity').value=String(obsPrefs.opacity);$('obsTop').value=String(obsPrefs.top);$('obsScale').value=String(obsPrefs.scale);$('obsHeight').value=String(obsPrefs.height);$('showTeamColors').checked=obsPrefs.showTeamColors!==false;updateBulkNamesPreview();refreshTeamColorSettings();
  [['obsFontSize','font'],['obsOpacity','opacity'],['obsTop','top'],['obsScale','scale'],['obsHeight','height']].forEach(([id,key])=>$(id).addEventListener('input',()=>{obsPrefs[key]=Number($(id).value);applyObsPrefs();saveState();}));
  $('showTeamColors').addEventListener('change',()=>{obsPrefs.showTeamColors=$('showTeamColors').checked;renderOverlay();saveState();});
  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{renderMatchHistory();}));
@@ -786,7 +834,7 @@ function attachV17Tools(){
 
 // ---------------- Section 1 ----------------
 function resizeA(){ensureMatches(state.A,'A');}
-function renderTeamNamesA(){const cfg=state.A,box=$('teamNamesA');box.innerHTML='';for(let i=0;i<cfg.teamCount;i++){const d=document.createElement('div');d.className='field team-name-field team-color-field';if(i<12)d.dataset.teamColor=String(i);d.innerHTML=`<label for="nameA${i}">チーム${i+1}名</label><input id="nameA${i}" maxlength="40" value="${esc(teamName(cfg,i))}">`;box.appendChild(d);d.querySelector('input').addEventListener('input',e=>{cfg.names[i]=e.target.value;updateA();});}}
+function renderTeamNamesA(){const cfg=state.A,box=$('teamNamesA');box.innerHTML='';for(let i=0;i<cfg.teamCount;i++){const d=document.createElement('div');d.className='field team-name-field team-color-field';if(i<12)d.dataset.teamColor=String(i);d.innerHTML=`<label for="nameA${i}">チーム${i+1}名</label><input id="nameA${i}" maxlength="40" value="${esc(teamName(cfg,i))}">`;box.appendChild(d);d.querySelector('input').addEventListener('input',e=>{cfg.names[i]=e.target.value;refreshTeamColorSettings();updateA();});}}
 function renderMatchesA(){
  const cfg=state.A;resizeA();
  $('gameHeadA').innerHTML=`<tr><th class="team-col">チーム</th>${Array.from({length:cfg.matchCount},(_,m)=>`<th class="match-col"><div>${m+1}試合目</div>${rallyControlHTML('A',m,cfg.matches[m].rally)}</th>`).join('')}<th class="total-col">累計点</th></tr>`;
@@ -829,7 +877,7 @@ function renderTeamNamesB(){
   const d=document.createElement('div');d.className='field team-name-field team-color-field';if(i<12)d.dataset.teamColor=String(i);
   d.innerHTML=`<div class="team-config-row"><div class="field"><label for="nameB${i}">チーム${i+1}名</label><input id="nameB${i}" maxlength="40" value="${esc(teamName(cfg,i))}"></div><div class="field key-field"><label for="keyB${i}">割当キー</label><input id="keyB${i}" class="team-key" maxlength="1" autocomplete="off" autocapitalize="off" value="${esc(cfg.keys[i]||'')}"></div></div>`;
   box.appendChild(d);
-  d.querySelector(`#nameB${i}`).addEventListener('input',e=>{cfg.names[i]=e.target.value;updateAssignedCellLabelsB();updateB();});
+  d.querySelector(`#nameB${i}`).addEventListener('input',e=>{cfg.names[i]=e.target.value;updateAssignedCellLabelsB();refreshTeamColorSettings();updateB();});
   d.querySelector(`#keyB${i}`).addEventListener('input',e=>{const value=e.target.value.slice(-1).toLowerCase();e.target.value=value;cfg.keys[i]=value;updateShortcutWarningB();saveState();});
  }
  updateShortcutWarningB();
@@ -941,7 +989,7 @@ function applyCountC(){
  if(preset!=='custom'){state.C.matchCount=Number(preset);ensurePlayersC();renderIndividualTableC();updateC();}else{applyCustomCountC();}
 }
 function applyCustomCountC(){const n=num($('customCountC').value);if(n===null||!Number.isInteger(n)||n<1||n>100)return;state.C.matchCount=n;ensurePlayersC();renderIndividualTableC();updateC();}
-function changeTeamCountC(){const next=Number($('teamCountC').value);if(!allowedC.includes(next))return;state.C.teamCount=next;renderTeamNamesC();renderIndividualTableC();updateC();}
+function changeTeamCountC(){const next=Number($('teamCountC').value);if(!allowedC.includes(next))return;state.C.teamCount=next;renderTeamNamesC();renderIndividualTableC();updateC();refreshTeamColorSettings();}
 
 
 // ---------------- OBS overlay ----------------
@@ -989,10 +1037,11 @@ function normalizeOverlayData(raw){
 function renderOverlay(){
  if(!document.body.classList.contains('overlay-mode'))return;
  const data=overlayTotals(),ranked=rankTeams(data.items);
- const useTeamColors=obsPrefs.showTeamColors!==false&&[2,3,4].includes(data.items.length);
+ const useTeamColors=obsPrefs.showTeamColors!==false&&isTeamColorModeEligible();
  const parts=[];
  ranked.forEach((r,i)=>{
-  const teamColor=useTeamColors?` data-team-color="${r.index}"`:'';
+  const assignedColor=useTeamColors?teamColorForName(r.name):'';
+  const teamColor=assignedColor?` data-team-color="${assignedColor}"`:'';
   parts.push(`<div class="obs-team"${teamColor}><div class="obs-team-name">${esc(r.name)}</div><div class="obs-team-score">${r.score.toLocaleString('ja-JP')}</div></div>`);
   if(i<ranked.length-1){const gap=ranked[i].score-ranked[i+1].score;const label=gap===0?'±0':`+${gap.toLocaleString('ja-JP')}`;parts.push(`<div class="obs-gap" style="left:${((i+1)/ranked.length)*100}%">${label}</div>`);}
  });
@@ -1053,7 +1102,7 @@ function startOverlayMode(){
  document.querySelector('nav[aria-label="集計モード"]')?.classList.add('hidden');
  $('obsPastePanel')?.classList.remove('hidden');
  $('extraToolsPanel')?.classList.remove('hidden');
- renderOverlay();
+ refreshTeamColorSettings();renderOverlay();
 }
 // Copy button feedback is shown as a small toast instead of a blocking alert.
 function copyPlainText(text,message='コピーしました'){
@@ -1069,8 +1118,8 @@ function applyCountA(){const preset=$('matchPresetA').value;$('customWrapA').cla
 function applyCustomCountA(){const n=num($('customCountA').value);if(n===null||!Number.isInteger(n)||n<1||n>100)return;state.A.matchCount=n;resizeA();renderMatchesA();updateA();}
 function applyCountB(){const preset=$('matchPresetB').value;$('customWrapB').classList.toggle('hidden',preset!=='custom');if(preset!=='custom'){state.B.matchCount=Number(preset);resizeB();renderRankTableB();updateB();}else{applyCustomCountB();}}
 function applyCustomCountB(){const n=num($('customCountB').value);if(n===null||!Number.isInteger(n)||n<1||n>100)return;state.B.matchCount=n;resizeB();renderRankTableB();updateB();}
-function changeTeamCountA(){const next=Number($('teamCountA').value);state.A.teamCount=next;state.A.matches.forEach(m=>{while(m.scores.length<next)m.scores.push('');});renderTeamNamesA();renderMatchesA();updateA();}
-function changeTeamCountB(){const next=Number($('teamCountB').value);state.B.teamCount=next;state.B.matches.forEach(m=>m.teams=m.teams.map(t=>t===''?'':(Number(t)<next?String(Number(t)):'')));renderTeamNamesB();renderRankTableB();updateB();}
+function changeTeamCountA(){const next=Number($('teamCountA').value);state.A.teamCount=next;state.A.matches.forEach(m=>{while(m.scores.length<next)m.scores.push('');});renderTeamNamesA();renderMatchesA();updateA();refreshTeamColorSettings();}
+function changeTeamCountB(){const next=Number($('teamCountB').value);state.B.teamCount=next;state.B.matches.forEach(m=>m.teams=m.teams.map(t=>t===''?'':(Number(t)<next?String(Number(t)):'')));renderTeamNamesB();renderRankTableB();updateB();refreshTeamColorSettings();}
 
 // Tabs
  function activateTab(tabName){
@@ -1082,7 +1131,7 @@ function changeTeamCountB(){const next=Number($('teamCountB').value);state.B.tea
  document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
   activateTab(btn.dataset.tab);
   state.activeTeamMode=btn.dataset.tab==='rankSection'?'B':(btn.dataset.tab==='individualSection'?'C':'A');
-  saveState();renderOverlay();
+  refreshTeamColorSettings();saveState();renderOverlay();
  }));
 // Settings
 $('teamCountA').addEventListener('change',changeTeamCountA);$('matchPresetA').addEventListener('change',applyCountA);$('customCountA').addEventListener('change',applyCustomCountA);
@@ -1178,6 +1227,7 @@ resizeA();renderTeamNamesA();renderMatchesA();
 resizeB();renderTeamNamesB();renderRankTableB();
 ensurePlayersC();renderTeamNamesC();renderCustomPointsC();renderIndividualTableC();
 activateTab(state.activeTeamMode==='B'?'rankSection':(state.activeTeamMode==='C'?'individualSection':'teamSection'));
+refreshTeamColorSettings();
 updateA();updateB();updateC();$('undoB').disabled=true;
 if(new URLSearchParams(location.search).get('overlay')==='1')startOverlayMode();
 })();
