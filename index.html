@@ -129,7 +129,14 @@ body.overlay-mode #obsOverlay{display:block}
 #obsOverlay .obs-team[data-team-color="blue"]{background:#dbeafe;border:2px solid #3478e5;color:#1e3a8a;text-shadow:none}
 #obsOverlay .obs-team[data-team-color="yellow"]{background:#fff2bf;border:2px solid #e2b400;color:#6b4f00;text-shadow:none}
 #obsOverlay .obs-team[data-team-color="green"]{background:#dcfce7;border:2px solid #259a55;color:#14532d;text-shadow:none}
+#obsOverlay .obs-team[data-team-color="other"]{background:#e5e7eb;border:2px solid #9ca3af;color:#374151;text-shadow:none}
 #obsOverlay .obs-team[data-team-color] .obs-team-name{border-bottom-color:rgba(0,0,0,.16)}
+.team-color-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px}
+.team-color-setting{display:flex;flex-direction:column;gap:7px;padding:9px;border:1px solid var(--line);border-radius:8px;background:#fafbfc;min-width:0}
+.team-color-setting>strong{font-size:14px;overflow-wrap:anywhere}
+.team-color-options{display:flex;flex-wrap:wrap;gap:5px 9px}
+.team-color-option{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;white-space:nowrap}
+.team-color-option input{width:auto;margin:0;accent-color:var(--blue)}
 .obs-team-name{font-size:clamp(24px,4.2vw,58px);font-weight:800;line-height:1.15;padding:0 2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:2px solid rgba(255,255,255,.22)}
 .obs-team-score{font-size:clamp(34px,5.3vw,76px);font-weight:800;line-height:1.15;padding:2px 2px 0;font-variant-numeric:tabular-nums;white-space:nowrap}
 .obs-gap{position:absolute;top:88%;transform:translate(-50%,-50%);z-index:5;min-width:64px;padding:2px 7px;border-radius:7px;background:rgba(235,235,235,.58);border:1px solid rgba(255,255,255,.35);font-size:clamp(18px,2.6vw,38px);font-weight:850;line-height:1.1;text-align:center;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -213,7 +220,7 @@ body.overlay-mode #overall-wrapper textarea{font-size:20px!important}
 </head>
 <body>
 <div id="overall-wrapper">
-<header><h1>マリオカートワールド<br>サバイバルモード<br>自動得点集計ツール</h1><div class="version-label">Version 1.0.11</div><p>① ゲーム内配点　／　② 順位・配点集計　／　③ 個人点集計</p><div id="saveStatus" class="save-note">入力内容はこのブラウザに自動保存されます。</div><button type="button" id="copyObsUrlTop" class="header-url-button">OBS URLをコピー</button></header>
+<header><h1>マリオカートワールド<br>サバイバルモード<br>自動得点集計ツール</h1><div class="version-label">Version 1.0.12</div><p>① ゲーム内配点　／　② 順位・配点集計　／　③ 個人点集計</p><div id="saveStatus" class="save-note">入力内容はこのブラウザに自動保存されます。</div><button type="button" id="copyObsUrlTop" class="header-url-button">OBS URLをコピー</button></header>
 <main>
   <section id="obsPastePanel" class="panel obs-paste-panel">
     <h2>順位表示のコピーを貼り付け</h2>
@@ -246,10 +253,10 @@ D 0点
     <div class="row">
       <div class="field"><label><input type="checkbox" id="showTeamColors" checked> チームカラー表示</label></div>
     </div>
-    <p id="teamColorUnavailableNote" class="note hidden">この形式ではチームカラーを使用できません。カラー設定は6v6・8v8・12v12で利用できます。</p>
+    
     <div id="teamColorSettings" class="team-color-settings hidden">
       <h3>チーム別カラー割り当て</h3>
-      <p class="note">チーム名ごとに色を設定します。未設定の場合は標準表示になります。色は3つの集計モードで共通です。</p>
+      <p class="note">Overlayに現在表示されているチーム名ごとに色を設定します。その他はグレー表示、未設定は標準表示です。色は3つの集計モードで共通です。</p>
       <div id="teamColorRows" class="team-color-rows"></div>
     </div>
   </section>
@@ -364,6 +371,16 @@ D 0点
 
 <section id="changelog" class="panel help-panel">
   <h2>変更履歴</h2>
+  <h3>ver 1.0.12</h3>
+  <ul>
+    <li>チームカラー設定機能を全面刷新し、固定チーム名（A〜D）ベースの設定を廃止</li>
+    <li>Overlay表示中のチーム名から設定欄を自動生成する方式に変更</li>
+    <li>プルダウン方式をラジオボタン方式へ変更し、赤・青・黄・緑・その他を選択可能に改善</li>
+    <li>順位変動後もチーム名ごとのカラーを維持し、チーム名変更時の自動引継ぎを行わない仕様を維持</li>
+    <li>Overlayのチーム表示カード全体を着色する方式へ変更</li>
+    <li>形式による表示制限を撤廃し、6チーム以上を含むすべての形式でカラー設定に対応</li>
+    <li>チーム名をキーとするカラー設定をlocalStorageに保存・復元</li>
+  </ul>
   <h3>ver 1.0.11</h3>
   <ul>
     <li>Overlayのチームカラーをチーム名ごとの割り当て方式に変更</li>
@@ -509,7 +526,7 @@ let saveStatusTimer=null;
 let externalOverlayData=null;
 let universalUndo=[];
 let lastUndoSnapshot='';
-const TEAM_COLOR_VALUES=['red','blue','yellow','green'];
+const TEAM_COLOR_VALUES=['red','blue','yellow','green','other'];
 let obsPrefs={font:72,opacity:58,top:8,scale:86,height:260,showTeamColors:true,teamColors:Object.create(null)};
 function showToast(message){const el=$('toast');if(!el)return;el.textContent=message;el.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1800);}
 function loadSavedState(){
@@ -582,24 +599,24 @@ function normalizeTeamColors(raw){
  return clean;
 }
 function activeTeamConfig(){return state.activeTeamMode==='B'?state.B:(state.activeTeamMode==='C'?state.C:state.A);}
-function isTeamColorModeEligible(){const teamCount=externalOverlayData?.items?.length??activeTeamConfig().teamCount;return [2,3,4].includes(Number(teamCount));}
 function teamColorForName(name){const color=obsPrefs.teamColors?.[String(name??'')];return TEAM_COLOR_VALUES.includes(color)?color:'';}
 function refreshTeamColorSettings(){
- const section=$('teamColorSettings'),rows=$('teamColorRows'),note=$('teamColorUnavailableNote'),toggle=$('showTeamColors');
+ const section=$('teamColorSettings'),rows=$('teamColorRows'),toggle=$('showTeamColors');
  if(!section||!rows||!toggle)return;
- const eligible=isTeamColorModeEligible(),cfg=activeTeamConfig();
- section.classList.toggle('hidden',!eligible);
- if(note)note.classList.toggle('hidden',eligible);
- toggle.disabled=!eligible;
+ const data=overlayTotals();
+ const names=Array.from(new Set((data?.items||[]).map(item=>String(item?.name??'').trim()).filter(Boolean)));
+ section.classList.remove('hidden');
+ toggle.disabled=false;
  toggle.checked=obsPrefs.showTeamColors!==false;
- if(!eligible){rows.innerHTML='';return;}
- const names=Array.from(new Set(Array.from({length:cfg.teamCount},(_,i)=>teamName(cfg,i))));
+ const choices=[['red','赤'],['blue','青'],['yellow','黄'],['green','緑'],['other','その他']];
  rows.innerHTML=names.map((name,index)=>{
   const selected=teamColorForName(name);
-  return `<div class="team-color-setting"><label for="teamColorSetting${index}">${esc(name)}</label><select id="teamColorSetting${index}" data-team-name="${esc(name)}"><option value="" ${selected===''?'selected':''}>未設定（標準表示）</option><option value="red" ${selected==='red'?'selected':''}>赤</option><option value="blue" ${selected==='blue'?'selected':''}>青</option><option value="yellow" ${selected==='yellow'?'selected':''}>黄</option><option value="green" ${selected==='green'?'selected':''}>緑</option></select></div>`;
- }).join('');
- rows.querySelectorAll('select').forEach(select=>select.addEventListener('change',()=>{
-  const name=select.dataset.teamName,color=select.value;
+  const radios=choices.map(([value,label])=>`<label class="team-color-option"><input type="radio" name="teamColorSetting${index}" value="${value}" data-team-name="${esc(name)}" ${selected===value?'checked':''}>${label}</label>`).join('');
+  return `<div class="team-color-setting"><strong>${esc(name)}</strong><div class="team-color-options">${radios}</div></div>`;
+ }).join('')||'<p class="note">Overlayに表示するチーム名がありません。</p>';
+ rows.querySelectorAll('input[type="radio"]').forEach(radio=>radio.addEventListener('change',()=>{
+  if(!radio.checked)return;
+  const name=radio.dataset.teamName,color=radio.value;
   if(TEAM_COLOR_VALUES.includes(color))obsPrefs.teamColors[name]=color;else delete obsPrefs.teamColors[name];
   saveState();renderOverlay();
  }));
@@ -1035,9 +1052,10 @@ function normalizeOverlayData(raw){
  return {type:'mkwd-ko-overlay-v1',mode:String(raw.mode??'外部集計データ').slice(0,50),matchCount,used,latestMatch:Number.isInteger(latestMatch)&&latestMatch>=0&&latestMatch<=matchCount?latestMatch:used,rally:String(raw.rally??'').slice(0,100),items};
 }
 function renderOverlay(){
+ refreshTeamColorSettings();
  if(!document.body.classList.contains('overlay-mode'))return;
  const data=overlayTotals(),ranked=rankTeams(data.items);
- const useTeamColors=obsPrefs.showTeamColors!==false&&isTeamColorModeEligible();
+ const useTeamColors=obsPrefs.showTeamColors!==false;
  const parts=[];
  ranked.forEach((r,i)=>{
   const assignedColor=useTeamColors?teamColorForName(r.name):'';
