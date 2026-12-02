@@ -125,18 +125,19 @@ body.overlay-mode #obsOverlay{display:block}
 #obsOverlay .obs-team[data-team-color="1"]{background:rgba(52,120,229,.30);border-top:8px solid #3478e5;border-left:0}
 #obsOverlay .obs-team[data-team-color="2"]{background:rgba(226,180,0,.34);border-top:8px solid #e2b400;border-left:0}
 #obsOverlay .obs-team[data-team-color="3"]{background:rgba(37,154,85,.30);border-top:8px solid #259a55;border-left:0}
-#obsOverlay .obs-team[data-team-color="red"]{background:#fee2e2;border:2px solid #e5484d;color:#7f1d1d;text-shadow:none}
-#obsOverlay .obs-team[data-team-color="blue"]{background:#dbeafe;border:2px solid #3478e5;color:#1e3a8a;text-shadow:none}
-#obsOverlay .obs-team[data-team-color="yellow"]{background:#fff2bf;border:2px solid #e2b400;color:#6b4f00;text-shadow:none}
-#obsOverlay .obs-team[data-team-color="green"]{background:#dcfce7;border:2px solid #259a55;color:#14532d;text-shadow:none}
-#obsOverlay .obs-team[data-team-color="other"]{background:#e5e7eb;border:2px solid #9ca3af;color:#374151;text-shadow:none}
-#obsOverlay .obs-team[data-team-color] .obs-team-name{border-bottom-color:rgba(0,0,0,.16)}
+/* v1.0.13: restore the soft translucent team tints used by the earlier OBS overlay. */
+#obsOverlay .obs-team[data-team-color="red"]{background:rgba(229,72,77,.35);border-top:8px solid rgba(229,72,77,.95);border-left:0}
+#obsOverlay .obs-team[data-team-color="blue"]{background:rgba(52,120,229,.35);border-top:8px solid rgba(52,120,229,.95);border-left:0}
+#obsOverlay .obs-team[data-team-color="yellow"]{background:rgba(226,180,0,.35);border-top:8px solid rgba(226,180,0,.95);border-left:0}
+#obsOverlay .obs-team[data-team-color="green"]{background:rgba(37,154,85,.35);border-top:8px solid rgba(37,154,85,.95);border-left:0}
+#obsOverlay .obs-team[data-team-color="other"]{background:rgba(156,163,175,.35);border-top:8px solid rgba(156,163,175,.95);border-left:0}
+#obsOverlay .obs-team[data-team-color] .obs-team-name{border-bottom-color:rgba(255,255,255,.30)}
 .team-color-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px}
 .team-color-setting{display:flex;flex-direction:column;gap:7px;padding:9px;border:1px solid var(--line);border-radius:8px;background:#fafbfc;min-width:0}
-.team-color-setting>strong{font-size:14px;overflow-wrap:anywhere}
+.team-color-setting>strong{font-size:14px;overflow-wrap:anywhere;color:#333!important;opacity:1!important}
 .team-color-options{display:flex;flex-wrap:wrap;gap:5px 9px}
-.team-color-option{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;white-space:nowrap}
-.team-color-option input{width:auto;margin:0;accent-color:var(--blue)}
+.team-color-option{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;white-space:nowrap;color:#333!important;opacity:1!important}
+.team-color-option input{width:auto;margin:0;accent-color:var(--blue);opacity:1!important}
 .obs-team-name{font-size:clamp(24px,4.2vw,58px);font-weight:800;line-height:1.15;padding:0 2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:2px solid rgba(255,255,255,.22)}
 .obs-team-score{font-size:clamp(34px,5.3vw,76px);font-weight:800;line-height:1.15;padding:2px 2px 0;font-variant-numeric:tabular-nums;white-space:nowrap}
 .obs-gap{position:absolute;top:88%;transform:translate(-50%,-50%);z-index:5;min-width:64px;padding:2px 7px;border-radius:7px;background:rgba(235,235,235,.58);border:1px solid rgba(255,255,255,.35);font-size:clamp(18px,2.6vw,38px);font-weight:850;line-height:1.1;text-align:center;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -371,6 +372,14 @@ D 0点
 
 <section id="changelog" class="panel help-panel">
   <h2>変更履歴</h2>
+  <h3>ver 1.0.13</h3>
+  <ul>
+    <li>チームカラー設定UIのラジオボタンと色名ラベルを濃い文字色で明示し、常に読みやすく表示するよう修正</li>
+    <li>OBSのチームカラーをver 1.0.7頃の半透明表示へ戻し、赤・青・黄・緑・その他の全色に適用</li>
+    <li>ゲーム内配点・順位配点・個人点集計のコピー用テキストから不要な空行を削除</li>
+    <li>個人点集計のチームランキングで、試合未入力時も0試合目と各チームの0点をコピー・表示できるよう改善</li>
+    <li>初回起動時に試合データが未生成でもOverlay設定を正常に初期化できるよう修正</li>
+  </ul>
   <h3>ver 1.0.12</h3>
   <ul>
     <li>チームカラー設定機能を全面刷新し、固定チーム名（A〜D）ベースの設定を廃止</li>
@@ -635,14 +644,14 @@ function updateCustomRallyInput(inputEl){const mode=inputEl.dataset.mode,m=Numbe
 function signed(n){if(n===0)return '±0';return n>0?`+${n}`:String(n);}
 function rankTeams(items){const sorted=items.slice().sort((a,b)=>b.score-a.score||a.index-b.index);let prev=null,rank=0;return sorted.map((x,i)=>{if(i===0||x.score!==prev)rank=i+1;prev=x.score;return {...x,rank};});}
 function rallyList(cfg){return cfg.matches.slice(0,cfg.matchCount).map(m=>(m.rally||'').trim()).filter(Boolean);}
-function latestUsedIndexA(cfg){for(let i=cfg.matchCount-1;i>=0;i--){const m=cfg.matches[i];if((m.rally||'').trim()||m.scores.some(v=>String(v??'').trim()!==''))return i;}return -1;}
-function latestUsedIndexB(cfg){for(let i=cfg.matchCount-1;i>=0;i--){const m=cfg.matches[i];if((m.rally||'').trim()||m.teams.some(v=>String(v??'').trim()!==''))return i;}return -1;}
+function latestUsedIndexA(cfg){for(let i=cfg.matchCount-1;i>=0;i--){const m=cfg.matches[i]||{};if((m.rally||'').trim()||(m.scores||[]).some(v=>String(v??'').trim()!==''))return i;}return -1;}
+function latestUsedIndexB(cfg){for(let i=cfg.matchCount-1;i>=0;i--){const m=cfg.matches[i]||{};if((m.rally||'').trim()||(m.teams||[]).some(v=>String(v??'').trim()!==''))return i;}return -1;}
 // コピー用テキストにはチームカラーを含めない。色はOverlay描画時だけ適用する。
 function teamCopyName(name,index,teamCount){
  return String(name??'');
 }
 function makeZeroMatchCopy(matchCount,names){
- return [`【0/${matchCount}試合目】`,'',...names.map(name=>`${name} 0点`),'','走ったラリー：'].join('\n');
+ return [`【0/${matchCount}試合目】`,...names.map(name=>`${name} 0点`),'走ったラリー：'].join('\n');
 }
 function makeCopyText(cfg,totals,latest,mode){
  const copyNames=Array.from({length:cfg.teamCount},(_,i)=>teamCopyName(teamName(cfg,i),i,cfg.teamCount));
@@ -651,7 +660,7 @@ function makeCopyText(cfg,totals,latest,mode){
  const lines=[`【${latest+1}/${cfg.matchCount}試合目】${rally}`.trimEnd()];
  const ranked=rankTeams(totals.map((score,index)=>({score,index,name:copyNames[index]})));
  ranked.forEach((r,i)=>{if(i===0)lines.push(`${r.rank}位 ${r.name}：${r.score}点`);else lines.push(`${r.rank}位 ${r.name}：${r.score}点（${signed(r.score-ranked[i-1].score)}）`);});
- lines.push('');lines.push(`走ったラリー：${rallyList(cfg).join(' ')}`);
+ lines.push(`走ったラリー：${rallyList(cfg).join(' ')}`);
  return lines.join('\n');
 }
 function pointsForMode(mode,customValues){
@@ -980,12 +989,11 @@ function calculateIndividualC(){
 function makeCopyTextC(result){
  const cfg=state.C,latest=latestUsedIndexC(cfg);
  const copyNames=Array.from({length:cfg.teamCount},(_,i)=>teamCopyName(displayTeamNameC(i),i,cfg.teamCount));
- if(latest<0)return makeZeroMatchCopy(cfg.matchCount,copyNames);
+ if(latest<0)return [`【0/${cfg.matchCount}試合目】`,...copyNames.map(name=>`${name} 0点`),'走ったラリー：'].join('\n');
  const rally=(cfg.matches[latest]?.rally||'').trim();
  const lines=[`【${latest+1}/${cfg.matchCount}試合目】${rally}`.trimEnd()];
  const teams=rankTeams(result.teamTotals.map((score,index)=>({score,index,name:copyNames[index]})));
  teams.forEach((r,i)=>lines.push(i===0?`${r.rank}位 ${r.name}：${r.score}点`:`${r.rank}位 ${r.name}：${r.score}点（${signed(r.score-teams[i-1].score)}）`));
- lines.push('');
  lines.push(`走ったラリー：${cfg.matches.slice(0,cfg.matchCount).map(m=>(m.rally||'').trim()).filter(Boolean).join(' ')}`);
  return lines.join('\n');
 }
@@ -993,7 +1001,7 @@ function updateC(){
  const result=calculateIndividualC();
  for(let i=0;i<24;i++){const el=$(`playerTotalC${i}`);if(el)el.textContent=`${result.playerTotals[i]}点`;}
  const individualItems=state.C.players.map((p,i)=>({score:result.playerTotals[i],index:i,name:displayPlayerNameC(i)})).filter(x=>result.hasRank[x.index]);
- const teamItems=result.entered?result.teamTotals.map((score,index)=>({score,index,name:displayTeamNameC(index)})):[];
+ const teamItems=result.teamTotals.map((score,index)=>({score,index,name:displayTeamNameC(index)}));
  renderRankingC(individualItems);renderTeamRankingC(teamItems);
  $('checksC').innerHTML=result.warnings.join('');$('checksPanelC').classList.toggle('hidden',result.warnings.length===0);
  $('individualSummary').className='status';
