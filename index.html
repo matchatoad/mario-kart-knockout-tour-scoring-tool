@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>マリオカートワールド サバイバルモード自動得点集計ツール</title>
 <style>
-:root{--navy:#203653;--blue:#2459a9;--line:#dce1e8;--muted:#687385;--bg:#f3f5f8;--red:#a61b1b;--green:#17663b;--obs-height:260px}
+:root{--navy:#203653;--blue:#2459a9;--line:#dce1e8;--muted:#687385;--bg:#f3f5f8;--red:#a61b1b;--green:#17663b;--obs-height:260px;--team-color-alpha:.35}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:#202631;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.4}
 header{background:var(--navy);color:#fff;padding:12px 14px}
@@ -126,11 +126,10 @@ body.overlay-mode #obsOverlay{display:block}
 #obsOverlay .obs-team[data-team-color="2"]{background:rgba(226,180,0,.34);border-top:8px solid #e2b400;border-left:0}
 #obsOverlay .obs-team[data-team-color="3"]{background:rgba(37,154,85,.30);border-top:8px solid #259a55;border-left:0}
 /* v1.0.13: restore the soft translucent team tints used by the earlier OBS overlay. */
-#obsOverlay .obs-team[data-team-color="red"]{background:rgba(229,72,77,.35);border-top:8px solid rgba(229,72,77,.95);border-left:0}
-#obsOverlay .obs-team[data-team-color="blue"]{background:rgba(52,120,229,.35);border-top:8px solid rgba(52,120,229,.95);border-left:0}
-#obsOverlay .obs-team[data-team-color="yellow"]{background:rgba(226,180,0,.35);border-top:8px solid rgba(226,180,0,.95);border-left:0}
-#obsOverlay .obs-team[data-team-color="green"]{background:rgba(37,154,85,.35);border-top:8px solid rgba(37,154,85,.95);border-left:0}
-#obsOverlay .obs-team[data-team-color="other"]{background:rgba(156,163,175,.35);border-top:8px solid rgba(156,163,175,.95);border-left:0}
+#obsOverlay .obs-team[data-team-color="red"]{background:rgba(229,72,77,var(--team-color-alpha,.35));border-top:8px solid rgba(229,72,77,.95);border-left:0}
+#obsOverlay .obs-team[data-team-color="blue"]{background:rgba(52,120,229,var(--team-color-alpha,.35));border-top:8px solid rgba(52,120,229,.95);border-left:0}
+#obsOverlay .obs-team[data-team-color="yellow"]{background:rgba(226,180,0,var(--team-color-alpha,.35));border-top:8px solid rgba(226,180,0,.95);border-left:0}
+#obsOverlay .obs-team[data-team-color="green"]{background:rgba(37,154,85,var(--team-color-alpha,.35));border-top:8px solid rgba(37,154,85,.95);border-left:0}
 #obsOverlay .obs-team[data-team-color] .obs-team-name{border-bottom-color:rgba(255,255,255,.30)}
 .team-color-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px}
 .team-color-setting{display:flex;flex-direction:column;gap:7px;padding:9px;border:1px solid var(--line);border-radius:8px;background:#fafbfc;min-width:0}
@@ -249,6 +248,7 @@ D 0点
       <div class="field"><label for="obsFontSize">OBS文字サイズ</label><input id="obsFontSize" type="range" min="32" max="96" value="72"></div>
       <div class="field"><label for="obsOpacity">OBS背景の濃さ</label><input id="obsOpacity" type="range" min="20" max="95" value="58"></div>
     </div>
+    <div class="row"><div class="field"><label for="teamColorOpacity">チームカラーの透明度（濃さ）</label><input id="teamColorOpacity" type="range" min="0" max="80" value="35"><span class="note" id="teamColorOpacityValue">35%</span></div></div>
     <div class="row"><div class="field"><label for="obsTop">OBS表示位置（上からpx）</label><input id="obsTop" type="number" min="0" max="1800" value="8"></div><div class="field"><label for="obsScale">OBS表示幅（%）</label><input id="obsScale" type="range" min="50" max="100" value="86"></div></div>
     <div class="row"><div class="field"><label for="obsHeight">OBS高さ</label><input id="obsHeight" type="range" min="180" max="450" value="260"></div></div>
     <div class="row">
@@ -257,7 +257,7 @@ D 0点
     
     <div id="teamColorSettings" class="team-color-settings hidden">
       <h3>チーム別カラー割り当て</h3>
-      <p class="note">Overlayに現在表示されているチーム名ごとに色を設定します。その他はグレー表示、未設定は標準表示です。色は3つの集計モードで共通です。</p>
+      <p class="note">Overlayに現在表示されているチーム名ごとに色を設定します。未設定は標準表示です。色は3つの集計モードで共通です。</p>
       <div id="teamColorRows" class="team-color-rows"></div>
     </div>
   </section>
@@ -344,11 +344,8 @@ D 0点
     <div id="individualSummary" class="status">順位を入力してください。</div>
   </div>
   <div class="panel hidden" id="checksPanelC"><h2>警告</h2><div id="checksC"></div></div>
-  <div class="panel"><h2>チーム累計ランキング</h2><div id="teamRankingC">順位を入力してください。</div></div>
-  <div class="panel"><h2>個人累計ランキング</h2><div id="rankingC">順位を入力してください。</div>
-    <div class="actions"><button class="primary" id="copyC">コピー（1タップ）</button></div>
-    <h3>コピー用テキスト</h3><div id="outputC" class="output" tabindex="0">順位を入力してください。</div>
-  </div>
+  <div class="panel"><h2>チーム累計ランキング</h2><div id="teamRankingC">順位を入力してください。</div><div class="actions"><button class="primary" id="copyC">コピー（1タップ）</button></div><h3>コピー用テキスト</h3><div id="outputC" class="output" tabindex="0">順位を入力してください。</div></div>
+  <div class="panel"><h2>個人累計ランキング</h2><div id="rankingC">順位を入力してください。</div></div>
 </section>
 
 <section class="panel" id="matchHistoryPanel"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">試合履歴</h2><button class="primary" id="copyHistorySummary">履歴をコピー</button></div><p class="note">各試合のラリー名とチーム別得点を確認できます。</p><div id="matchHistory">入力すると履歴が表示されます。</div></section>
@@ -372,10 +369,18 @@ D 0点
 
 <section id="changelog" class="panel help-panel">
   <h2>変更履歴</h2>
+  <h3>ver 1.0.14</h3>
+  <ul>
+    <li>個人点集計のチーム累計ランキングに専用の「コピー（1タップ）」機能とコピー用テキスト欄を追加</li>
+    <li>チーム累計ランキングのコピーを他モードと同じ順位・得点・直前との差の形式に統一</li>
+    <li>チームカラーの「その他」を削除し、赤・青・黄・緑の4色に整理</li>
+    <li>OBSのチームカラーの濃さをスライダーで0〜80%に調節できるよう改善</li>
+    <li>チームカラーの濃さ設定をlocalStorageに保存・復元するよう対応</li>
+  </ul>
   <h3>ver 1.0.13</h3>
   <ul>
     <li>チームカラー設定UIのラジオボタンと色名ラベルを濃い文字色で明示し、常に読みやすく表示するよう修正</li>
-    <li>OBSのチームカラーをver 1.0.7頃の半透明表示へ戻し、赤・青・黄・緑・その他の全色に適用</li>
+    <li>OBSのチームカラーをver 1.0.7頃の半透明表示へ戻し、赤・青・黄・緑に適用</li>
     <li>ゲーム内配点・順位配点・個人点集計のコピー用テキストから不要な空行を削除</li>
     <li>個人点集計のチームランキングで、試合未入力時も0試合目と各チームの0点をコピー・表示できるよう改善</li>
     <li>初回起動時に試合データが未生成でもOverlay設定を正常に初期化できるよう修正</li>
@@ -384,7 +389,7 @@ D 0点
   <ul>
     <li>チームカラー設定機能を全面刷新し、固定チーム名（A〜D）ベースの設定を廃止</li>
     <li>Overlay表示中のチーム名から設定欄を自動生成する方式に変更</li>
-    <li>プルダウン方式をラジオボタン方式へ変更し、赤・青・黄・緑・その他を選択可能に改善</li>
+    <li>プルダウン方式をラジオボタン方式へ変更し、赤・青・黄・緑を選択可能に改善</li>
     <li>順位変動後もチーム名ごとのカラーを維持し、チーム名変更時の自動引継ぎを行わない仕様を維持</li>
     <li>Overlayのチーム表示カード全体を着色する方式へ変更</li>
     <li>形式による表示制限を撤廃し、6チーム以上を含むすべての形式でカラー設定に対応</li>
@@ -535,8 +540,8 @@ let saveStatusTimer=null;
 let externalOverlayData=null;
 let universalUndo=[];
 let lastUndoSnapshot='';
-const TEAM_COLOR_VALUES=['red','blue','yellow','green','other'];
-let obsPrefs={font:72,opacity:58,top:8,scale:86,height:260,showTeamColors:true,teamColors:Object.create(null)};
+const TEAM_COLOR_VALUES=['red','blue','yellow','green'];
+let obsPrefs={font:72,opacity:58,top:8,scale:86,height:260,showTeamColors:true,teamColorOpacity:35,teamColors:Object.create(null)};
 function showToast(message){const el=$('toast');if(!el)return;el.textContent=message;el.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1800);}
 function loadSavedState(){
  try{
@@ -544,7 +549,7 @@ function loadSavedState(){
   if(!raw){for(const key of PREVIOUS_STORAGE_KEYS){raw=localStorage.getItem(key);if(raw){sourceKey=key;break;}}}
   if(!raw)return false;
   const saved=JSON.parse(raw);if(!saved||!saved.state)return false;
-  if(saved.obsPrefs&&typeof saved.obsPrefs==='object'){obsPrefs={...obsPrefs,...saved.obsPrefs};obsPrefs.teamColors=normalizeTeamColors(saved.obsPrefs.teamColors);if(Number(saved.obsPrefs.font)===42)obsPrefs.font=56;if(Number(saved.obsPrefs.font)===56)obsPrefs.font=72;if(Number(saved.obsPrefs.scale)===100)obsPrefs.scale=86;obsPrefs.height=Math.min(450,Math.max(180,Number(obsPrefs.height)||260));}
+  if(saved.obsPrefs&&typeof saved.obsPrefs==='object'){obsPrefs={...obsPrefs,...saved.obsPrefs};obsPrefs.teamColors=normalizeTeamColors(saved.obsPrefs.teamColors);if(Number(saved.obsPrefs.font)===42)obsPrefs.font=56;if(Number(saved.obsPrefs.font)===56)obsPrefs.font=72;if(Number(saved.obsPrefs.scale)===100)obsPrefs.scale=86;obsPrefs.height=Math.min(450,Math.max(180,Number(obsPrefs.height)||260));obsPrefs.teamColorOpacity=Math.min(80,Math.max(0,Number.isFinite(Number(obsPrefs.teamColorOpacity))?Number(obsPrefs.teamColorOpacity):35));}
   for(const key of ['A','B']){
    const src=saved.state[key];if(!src)continue;const dst=state[key];
    const allowed=key==='A'?allowedA:allowedB;
@@ -617,7 +622,7 @@ function refreshTeamColorSettings(){
  section.classList.remove('hidden');
  toggle.disabled=false;
  toggle.checked=obsPrefs.showTeamColors!==false;
- const choices=[['red','赤'],['blue','青'],['yellow','黄'],['green','緑'],['other','その他']];
+ const choices=[['red','赤'],['blue','青'],['yellow','黄'],['green','緑']];
  rows.innerHTML=names.map((name,index)=>{
   const selected=teamColorForName(name);
   const radios=choices.map(([value,label])=>`<label class="team-color-option"><input type="radio" name="teamColorSetting${index}" value="${value}" data-team-name="${esc(name)}" ${selected===value?'checked':''}>${label}</label>`).join('');
@@ -705,7 +710,7 @@ function renderTeamNamesC(){
 function snapshotForUndo(){return JSON.stringify({state,externalOverlayData,obsPrefs});}
 function rememberUndo(){const snap=snapshotForUndo();if(snap===lastUndoSnapshot)return;universalUndo.push(lastUndoSnapshot||snap);if(universalUndo.length>25)universalUndo.shift();lastUndoSnapshot=snap;$('undoUniversal').disabled=universalUndo.length===0;}
 function restoreUniversalUndo(){if(!universalUndo.length){showToast('戻せる操作がありません');return;}const snap=universalUndo.pop();try{const obj=JSON.parse(snap);Object.assign(state,obj.state);externalOverlayData=obj.externalOverlayData||null;obsPrefs=obj.obsPrefs||obsPrefs;obsPrefs.teamColors=normalizeTeamColors(obsPrefs.teamColors);syncSettingsFromState();renderTeamNamesA();renderMatchesA();renderTeamNamesB();renderRankTableB();ensurePlayersC();renderTeamNamesC();renderCustomPointsC();renderIndividualTableC();updateA();updateB();updateC();refreshTeamColorSettings();renderOverlay();applyObsPrefs();$('undoUniversal').disabled=!universalUndo.length;lastUndoSnapshot=snapshotForUndo();showToast('直前の入力を戻しました');}catch(e){showToast('取り消しに失敗しました');}}
-function applyObsPrefs(){const el=$('obsOverlay');document.documentElement.style.setProperty('--obs-height',`${obsPrefs.height}px`);if(!el)return;el.style.setProperty('--obs-font',`${obsPrefs.font}px`);el.style.setProperty('--obs-alpha',String(obsPrefs.opacity/100));el.style.setProperty('--obs-scale',`${obsPrefs.scale}%`);el.style.setProperty('--obs-top',`${obsPrefs.top}px`);el.style.width=`${obsPrefs.scale}%`;el.style.left='50%';el.style.transform=`translate(-50%, ${obsPrefs.top}px)`;el.style.transformOrigin='top center';}
+function applyObsPrefs(){const el=$('obsOverlay');document.documentElement.style.setProperty('--obs-height',`${obsPrefs.height}px`);document.documentElement.style.setProperty('--team-color-alpha',String(Math.min(80,Math.max(0,Number(obsPrefs.teamColorOpacity??35)))/100));if(!el)return;el.style.setProperty('--obs-font',`${obsPrefs.font}px`);el.style.setProperty('--obs-alpha',String(obsPrefs.opacity/100));el.style.setProperty('--obs-scale',`${obsPrefs.scale}%`);el.style.setProperty('--obs-top',`${obsPrefs.top}px`);el.style.width=`${obsPrefs.scale}%`;el.style.left='50%';el.style.transform=`translate(-50%, ${obsPrefs.top}px)`;el.style.transformOrigin='top center';}
 function getMatchHistoryRows(){
  const cfg=state.activeTeamMode==='B'?state.B:(state.activeTeamMode==='C'?state.C:state.A);
  const mode=state.activeTeamMode||'A';
@@ -852,7 +857,8 @@ function attachV17Tools(){
  document.addEventListener('change',e=>{if(e.target.matches('input,textarea,select')&&!['bulkNames','obsPasteInput'].includes(e.target.id))rememberUndo();},true);
  document.addEventListener('click',e=>{if(e.target.closest('button')&&!['undoUniversal','copyA','copyB','copyC','copyObsUrl','copyObsUrlTop','copyHistorySummary'].includes(e.target.id))rememberUndo();},true);
  $('undoUniversal').addEventListener('click',restoreUniversalUndo);$('applyBulkNames').addEventListener('click',applyBulkNames);
- $('obsFontSize').value=String(obsPrefs.font);$('obsOpacity').value=String(obsPrefs.opacity);$('obsTop').value=String(obsPrefs.top);$('obsScale').value=String(obsPrefs.scale);$('obsHeight').value=String(obsPrefs.height);$('showTeamColors').checked=obsPrefs.showTeamColors!==false;updateBulkNamesPreview();refreshTeamColorSettings();
+ $('obsFontSize').value=String(obsPrefs.font);$('obsOpacity').value=String(obsPrefs.opacity);$('teamColorOpacity').value=String(obsPrefs.teamColorOpacity??35);$('teamColorOpacityValue').textContent=`${obsPrefs.teamColorOpacity??35}%`;$('obsTop').value=String(obsPrefs.top);$('obsScale').value=String(obsPrefs.scale);$('obsHeight').value=String(obsPrefs.height);$('showTeamColors').checked=obsPrefs.showTeamColors!==false;applyObsPrefs();updateBulkNamesPreview();refreshTeamColorSettings();
+ $('teamColorOpacity').addEventListener('input',()=>{obsPrefs.teamColorOpacity=Number($('teamColorOpacity').value);$('teamColorOpacityValue').textContent=`${obsPrefs.teamColorOpacity}%`;applyObsPrefs();saveState();});
  [['obsFontSize','font'],['obsOpacity','opacity'],['obsTop','top'],['obsScale','scale'],['obsHeight','height']].forEach(([id,key])=>$(id).addEventListener('input',()=>{obsPrefs[key]=Number($(id).value);applyObsPrefs();saveState();}));
  $('showTeamColors').addEventListener('change',()=>{obsPrefs.showTeamColors=$('showTeamColors').checked;renderOverlay();saveState();});
  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{renderMatchHistory();}));
