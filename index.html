@@ -137,6 +137,10 @@ body.overlay-mode #obsOverlay{display:block}
 .team-color-options{display:flex;flex-wrap:wrap;gap:5px 9px}
 .team-color-option{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;white-space:nowrap;color:#333!important;opacity:1!important}
 .team-color-option input{width:auto;margin:0;accent-color:var(--blue);opacity:1!important}
+.self-team-options{display:flex;flex-wrap:wrap;gap:7px}
+.self-team-option{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:#fff;color:#333;font-size:13px;font-weight:650;cursor:pointer}
+.self-team-option input{width:auto;margin:0;accent-color:var(--blue)}
+.obs-team.is-self-team{position:relative;z-index:2;border:4px solid #ffe16b!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.95),0 0 0 2px rgba(0,0,0,.72);}
 .obs-team-name{font-size:clamp(24px,4.2vw,58px);font-weight:800;line-height:1.15;padding:0 2px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:2px solid rgba(255,255,255,.22)}
 .obs-team-score{font-size:clamp(34px,5.3vw,76px);font-weight:800;line-height:1.15;padding:2px 2px 0;font-variant-numeric:tabular-nums;white-space:nowrap}
 .obs-gap{position:absolute;top:88%;transform:translate(-50%,-50%);z-index:5;min-width:64px;padding:2px 7px;border-radius:7px;background:rgba(235,235,235,.58);border:1px solid rgba(255,255,255,.35);font-size:clamp(18px,2.6vw,38px);font-weight:850;line-height:1.1;text-align:center;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -220,7 +224,7 @@ body.overlay-mode #overall-wrapper textarea{font-size:20px!important}
 </head>
 <body>
 <div id="overall-wrapper">
-<header><h1>マリオカートワールド<br>サバイバルモード<br>自動得点集計ツール</h1><div class="version-label">Version 1.0.12</div><p>① ゲーム内配点　／　② 順位・配点集計　／　③ 個人点集計</p><div id="saveStatus" class="save-note">入力内容はこのブラウザに自動保存されます。</div><button type="button" id="copyObsUrlTop" class="header-url-button">OBS URLをコピー</button></header>
+<header><h1>マリオカートワールド<br>サバイバルモード<br>自動得点集計ツール</h1><div class="version-label">Version 1.0.15</div><p>① ゲーム内配点　／　② 順位・配点集計　／　③ 個人点集計</p><div id="saveStatus" class="save-note">入力内容はこのブラウザに自動保存されます。</div><button type="button" id="copyObsUrlTop" class="header-url-button">OBS URLをコピー</button></header>
 <main>
   <section id="obsPastePanel" class="panel obs-paste-panel">
     <h2>順位表示のコピーを貼り付け</h2>
@@ -259,6 +263,11 @@ D 0点
       <h3>チーム別カラー割り当て</h3>
       <p class="note">Overlayに現在表示されているチーム名ごとに色を設定します。未設定は標準表示です。色は3つの集計モードで共通です。</p>
       <div id="teamColorRows" class="team-color-rows"></div>
+    </div>
+    <div id="selfTeamSettings" class="team-color-settings hidden">
+      <h3>自分のチーム</h3>
+      <p class="note">Overlayに現在表示されているチーム名から1つ選択します。選択したチームは順位が変わっても太い枠で強調表示されます。チーム名が変わった場合は自動で引き継ぎません。</p>
+      <div id="selfTeamRows" class="self-team-options"></div>
     </div>
   </section>
 <nav aria-label="集計モード">
@@ -369,6 +378,15 @@ D 0点
 
 <section id="changelog" class="panel help-panel">
   <h2>変更履歴</h2>
+  <h3>ver 1.0.15</h3>
+  <ul>
+    <li>個人点集計の個人累計ランキングにチーム名の列を追加</li>
+    <li>Overlay設定に「自分のチーム」のラジオボタン選択機能を追加</li>
+    <li>現在Overlayに表示されているチーム名から自分のチームを選択できるよう改善</li>
+    <li>自分のチームをOBS上で太い黄色の枠線と内側の白い縁取りで強調表示</li>
+    <li>順位変動後もチーム名に紐付けて強調表示を維持するよう対応</li>
+    <li>自分のチーム設定をlocalStorageに保存・復元するよう対応</li>
+  </ul>
   <h3>ver 1.0.14</h3>
   <ul>
     <li>個人点集計のチーム累計ランキングに専用の「コピー（1タップ）」機能とコピー用テキスト欄を追加</li>
@@ -541,7 +559,7 @@ let externalOverlayData=null;
 let universalUndo=[];
 let lastUndoSnapshot='';
 const TEAM_COLOR_VALUES=['red','blue','yellow','green'];
-let obsPrefs={font:72,opacity:58,top:8,scale:86,height:260,showTeamColors:true,teamColorOpacity:35,teamColors:Object.create(null)};
+let obsPrefs={font:72,opacity:58,top:8,scale:86,height:260,showTeamColors:true,teamColorOpacity:35,teamColors:Object.create(null),selfTeamName:''};
 function showToast(message){const el=$('toast');if(!el)return;el.textContent=message;el.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1800);}
 function loadSavedState(){
  try{
@@ -549,7 +567,7 @@ function loadSavedState(){
   if(!raw){for(const key of PREVIOUS_STORAGE_KEYS){raw=localStorage.getItem(key);if(raw){sourceKey=key;break;}}}
   if(!raw)return false;
   const saved=JSON.parse(raw);if(!saved||!saved.state)return false;
-  if(saved.obsPrefs&&typeof saved.obsPrefs==='object'){obsPrefs={...obsPrefs,...saved.obsPrefs};obsPrefs.teamColors=normalizeTeamColors(saved.obsPrefs.teamColors);if(Number(saved.obsPrefs.font)===42)obsPrefs.font=56;if(Number(saved.obsPrefs.font)===56)obsPrefs.font=72;if(Number(saved.obsPrefs.scale)===100)obsPrefs.scale=86;obsPrefs.height=Math.min(450,Math.max(180,Number(obsPrefs.height)||260));obsPrefs.teamColorOpacity=Math.min(80,Math.max(0,Number.isFinite(Number(obsPrefs.teamColorOpacity))?Number(obsPrefs.teamColorOpacity):35));}
+  if(saved.obsPrefs&&typeof saved.obsPrefs==='object'){obsPrefs={...obsPrefs,...saved.obsPrefs};obsPrefs.teamColors=normalizeTeamColors(saved.obsPrefs.teamColors);obsPrefs.selfTeamName=String(saved.obsPrefs.selfTeamName??'').slice(0,40);if(Number(saved.obsPrefs.font)===42)obsPrefs.font=56;if(Number(saved.obsPrefs.font)===56)obsPrefs.font=72;if(Number(saved.obsPrefs.scale)===100)obsPrefs.scale=86;obsPrefs.height=Math.min(450,Math.max(180,Number(obsPrefs.height)||260));obsPrefs.teamColorOpacity=Math.min(80,Math.max(0,Number.isFinite(Number(obsPrefs.teamColorOpacity))?Number(obsPrefs.teamColorOpacity):35));}
   for(const key of ['A','B']){
    const src=saved.state[key];if(!src)continue;const dst=state[key];
    const allowed=key==='A'?allowedA:allowedB;
@@ -616,6 +634,7 @@ function activeTeamConfig(){return state.activeTeamMode==='B'?state.B:(state.act
 function teamColorForName(name){const color=obsPrefs.teamColors?.[String(name??'')];return TEAM_COLOR_VALUES.includes(color)?color:'';}
 function refreshTeamColorSettings(){
  const section=$('teamColorSettings'),rows=$('teamColorRows'),toggle=$('showTeamColors');
+ const selfSection=$('selfTeamSettings'),selfRows=$('selfTeamRows');
  if(!section||!rows||!toggle)return;
  const data=overlayTotals();
  const names=Array.from(new Set((data?.items||[]).map(item=>String(item?.name??'').trim()).filter(Boolean)));
@@ -634,6 +653,20 @@ function refreshTeamColorSettings(){
   if(TEAM_COLOR_VALUES.includes(color))obsPrefs.teamColors[name]=color;else delete obsPrefs.teamColors[name];
   saveState();renderOverlay();
  }));
+ if(selfSection&&selfRows){
+  selfSection.classList.remove('hidden');
+  const savedSelfName=String(obsPrefs.selfTeamName??'');
+  const currentSelectionExists=names.includes(savedSelfName);
+  const noneChecked=!savedSelfName||!currentSelectionExists;
+  const noneOption=`<label class="self-team-option"><input type="radio" name="selfTeamSetting" value="" ${noneChecked?'checked':''}>指定なし</label>`;
+  const teamOptions=names.map(name=>`<label class="self-team-option"><input type="radio" name="selfTeamSetting" value="${esc(name)}" ${savedSelfName===name?'checked':''}>${esc(name)}</label>`).join('');
+  selfRows.innerHTML=noneOption+teamOptions||'<p class="note">Overlayに表示するチーム名がありません。</p>';
+  selfRows.querySelectorAll('input[type="radio"]').forEach(radio=>radio.addEventListener('change',()=>{
+   if(!radio.checked)return;
+   obsPrefs.selfTeamName=String(radio.value??'').slice(0,40);
+   saveState();renderOverlay();
+  }));
+ }
 }
 function num(v){if(String(v??'').trim()==='')return null;const n=Number(v);return Number.isFinite(n)?n:null;}
 function makeMatch(teamCount){return {rally:'',scores:Array(teamCount).fill(''),teams:Array(24).fill('')};}
@@ -967,7 +1000,7 @@ function renderIndividualTableC(){
 function renderRankingC(items){
  if(!items.length){$('rankingC').textContent='順位を入力してください。';return;}
  const ranked=rankTeams(items);
- $('rankingC').innerHTML=`<div class="table-wrap"><table><thead><tr><th>順位</th><th>プレイヤー</th><th>累計得点</th><th>直前との差</th></tr></thead><tbody>${ranked.map((r,i)=>`<tr><td class="rank">${r.rank}位</td><td>${esc(displayPlayerNameC(r.index))}</td><td>${r.score}点</td><td>${i===0?'—':signed(r.score-ranked[i-1].score)}</td></tr>`).join('')}</tbody></table></div>`;
+ $('rankingC').innerHTML=`<div class="table-wrap"><table><thead><tr><th>順位</th><th>チーム</th><th>プレイヤー</th><th>累計得点</th><th>直前との差</th></tr></thead><tbody>${ranked.map((r,i)=>`<tr><td class="rank">${r.rank}位</td><td>${esc(individualTeamName(r.index))}</td><td>${esc(displayPlayerNameC(r.index))}</td><td>${r.score}点</td><td>${i===0?'—':signed(r.score-ranked[i-1].score)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function renderTeamRankingC(items){
  if(!items.length){$('teamRankingC').textContent='順位を入力してください。';return;}
@@ -1074,7 +1107,9 @@ function renderOverlay(){
  ranked.forEach((r,i)=>{
   const assignedColor=useTeamColors?teamColorForName(r.name):'';
   const teamColor=assignedColor?` data-team-color="${assignedColor}"`:'';
-  parts.push(`<div class="obs-team"${teamColor}><div class="obs-team-name">${esc(r.name)}</div><div class="obs-team-score">${r.score.toLocaleString('ja-JP')}</div></div>`);
+  const isSelfTeam=String(obsPrefs.selfTeamName??'')!==''&&String(obsPrefs.selfTeamName)===String(r.name??'');
+  const selfClass=isSelfTeam?' is-self-team':'';
+  parts.push(`<div class="obs-team${selfClass}"${teamColor}><div class="obs-team-name">${esc(r.name)}</div><div class="obs-team-score">${r.score.toLocaleString('ja-JP')}</div></div>`);
   if(i<ranked.length-1){const gap=ranked[i].score-ranked[i+1].score;const label=gap===0?'±0':`+${gap.toLocaleString('ja-JP')}`;parts.push(`<div class="obs-gap" style="left:${((i+1)/ranked.length)*100}%">${label}</div>`);}
  });
  const remaining=Math.max(0,data.matchCount-data.used);
