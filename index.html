@@ -224,7 +224,7 @@ body.overlay-mode #overall-wrapper textarea{font-size:20px!important}
 </head>
 <body>
 <div id="overall-wrapper">
-<header><h1>マリオカートワールド<br>サバイバルモード<br>自動得点集計ツール</h1><div class="version-label">Version 1.0.15</div><p>① ゲーム内配点　／　② 順位・配点集計　／　③ 個人点集計</p><div id="saveStatus" class="save-note">入力内容はこのブラウザに自動保存されます。</div><button type="button" id="copyObsUrlTop" class="header-url-button">OBS URLをコピー</button></header>
+<header><h1>マリオカートワールド<br>サバイバルモード<br>自動得点集計ツール</h1><div class="version-label">Version 1.0.0</div><p>① ゲーム内配点　／　② 順位・配点集計　／　③ 個人点集計</p><div id="saveStatus" class="save-note">入力内容はこのブラウザに自動保存されます。</div><button type="button" id="copyObsUrlTop" class="header-url-button">OBS URLをコピー</button></header>
 <main>
   <section id="obsPastePanel" class="panel obs-paste-panel">
     <h2>順位表示のコピーを貼り付け</h2>
@@ -328,12 +328,12 @@ D 0点
       <h3>プレイヤー名の一括登録</h3>
       <p class="note">順位行を解析し、順位行数と各順位行の人数から形式を自動判定します。SQ形式・Queue形式など、1位からの順位行が含まれる名簿を貼り付けてください。<br>対応モード：FFA、2v2、3v3、4v4、6v6、8v8、12v12<br>※プレイヤーが24人ちょうどの場合のみ登録できます。</p>
       <textarea id="bulkNames" rows="4" spellcheck="false" placeholder="1. A, B, C... のような順位行を含む名簿を貼り付け"></textarea>
-      <div id="bulkNamesStatus" class="status">1位からの順位行を含む名簿を貼り付けてください。</div>
+      <div id="bulkNamesStatus" class="status">ラウンジの組分けなどの、名簿を貼り付けてください。</div>
       <div class="actions"><button id="applyBulkNames" class="primary">プレイヤー名を一括登録</button><button id="undoUniversal">入力を1つ戻す</button></div>
     </div>
     <div id="customPointsCPanel" class="hidden">
       <h3>自由配点（順位ごとの得点）</h3>
-      <p class="note">1〜24位の配点を0以上の整数で入力してください。</p>
+      <p class="note">1〜24位の配点を整数で入力してください。</p>
       <div id="customPointsC" class="custom-points-grid"></div>
     </div>
   </div>
@@ -355,7 +355,7 @@ D 0点
   <p>入力内容は、このブラウザに自動保存されます。</p>
   <ul>
     <li><b>ゲーム内配点：</b>チームごと・試合ごとの得点を表に入力します。表内では↑↓←→で入力枠を移動できます。</li>
-    <li><b>順位・配点集計：</b>各試合の順位欄にチームのショートカットキーを入力します。Enter／↓で次の順位、↑／Backspaceで上の順位、←→で試合列を移動できます。Deleteで割り当て解除、Ctrl／⌘+Zで取り消せます。</li>
+    <li><b>順位・配点集計：</b>各試合の順位欄にチームのショートカットキーを入力します。Enter／↓で次の順位、↑／Backspaceで上の順位、←→で試合列を移動できます。Deleteで割り当て解除、Ctrl+Zで取り消せます。</li>
     <li><b>個人点集計：</b>チーム名、プレイヤー名、各試合のラリー名と順位を入力します。順位欄は↑↓←→で移動できます。FFA（1v1）ではチーム名の設定は不要です。</li>
   </ul>
 </section>
@@ -364,8 +364,8 @@ D 0点
   <p>OBSの「ブラウザソース」に、次のURLを設定してください。</p>
   <div class="url-copy-row"><code id="obsBrowserUrl">https://matchatoad.github.io/mario-kart-knockout-tour-scoring-tool/?overlay=1</code><button class="primary" id="copyObsUrl">URLをコピー</button></div>
   <p>ブラウザソースの幅・高さは、まず <b>1000 × 960</b> を目安に設定してください。ソースを右クリックして「対話」を開くと、下側の操作画面から集計できます。</p>
-  <p>OBSの対話画面で入力しにくい場合は、別のPC・端末で集計し、各モードの通常の「コピー（1タップ）」を押してください。OBSの対話画面にある「順位表示のコピーを貼り付け」欄へ文章を貼り付けて「反映」を押すと、配信画面に反映されます。</p>
-  <p class="note">専用のOBS用コピーではなく、Discordなどへ投稿する通常の順位表示テキストをそのまま使えます。</p>
+  <p>別のPC・端末で集計し、各モードの通常の「コピー（1タップ）」を押してください。OBSの対話画面にある「順位表示のコピーを貼り付け」欄へ文章を貼り付けて「反映」を押すと、配信画面に反映されます。</p>
+  <p class="note">Discordなどへ投稿する通常の順位表示テキストをそのまま使います。</p>
 </section>
 
 <section id="changelog" class="panel help-panel">
