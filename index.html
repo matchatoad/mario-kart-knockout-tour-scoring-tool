@@ -378,152 +378,9 @@ D 0点
 
 <section id="changelog" class="panel help-panel">
   <h2>変更履歴</h2>
-  <h3>ver 1.0.15</h3>
-  <ul>
-    <li>個人点集計の個人累計ランキングにチーム名の列を追加</li>
-    <li>Overlay設定に「自分のチーム」のラジオボタン選択機能を追加</li>
-    <li>現在Overlayに表示されているチーム名から自分のチームを選択できるよう改善</li>
-    <li>自分のチームをOBS上で太い黄色の枠線と内側の白い縁取りで強調表示</li>
-    <li>順位変動後もチーム名に紐付けて強調表示を維持するよう対応</li>
-    <li>自分のチーム設定をlocalStorageに保存・復元するよう対応</li>
-  </ul>
-  <h3>ver 1.0.14</h3>
-  <ul>
-    <li>個人点集計のチーム累計ランキングに専用の「コピー（1タップ）」機能とコピー用テキスト欄を追加</li>
-    <li>チーム累計ランキングのコピーを他モードと同じ順位・得点・直前との差の形式に統一</li>
-    <li>チームカラーの「その他」を削除し、赤・青・黄・緑の4色に整理</li>
-    <li>OBSのチームカラーの濃さをスライダーで0〜80%に調節できるよう改善</li>
-    <li>チームカラーの濃さ設定をlocalStorageに保存・復元するよう対応</li>
-  </ul>
-  <h3>ver 1.0.13</h3>
-  <ul>
-    <li>チームカラー設定UIのラジオボタンと色名ラベルを濃い文字色で明示し、常に読みやすく表示するよう修正</li>
-    <li>OBSのチームカラーをver 1.0.7頃の半透明表示へ戻し、赤・青・黄・緑に適用</li>
-    <li>ゲーム内配点・順位配点・個人点集計のコピー用テキストから不要な空行を削除</li>
-    <li>個人点集計のチームランキングで、試合未入力時も0試合目と各チームの0点をコピー・表示できるよう改善</li>
-    <li>初回起動時に試合データが未生成でもOverlay設定を正常に初期化できるよう修正</li>
-  </ul>
-  <h3>ver 1.0.12</h3>
-  <ul>
-    <li>チームカラー設定機能を全面刷新し、固定チーム名（A〜D）ベースの設定を廃止</li>
-    <li>Overlay表示中のチーム名から設定欄を自動生成する方式に変更</li>
-    <li>プルダウン方式をラジオボタン方式へ変更し、赤・青・黄・緑を選択可能に改善</li>
-    <li>順位変動後もチーム名ごとのカラーを維持し、チーム名変更時の自動引継ぎを行わない仕様を維持</li>
-    <li>Overlayのチーム表示カード全体を着色する方式へ変更</li>
-    <li>形式による表示制限を撤廃し、6チーム以上を含むすべての形式でカラー設定に対応</li>
-    <li>チーム名をキーとするカラー設定をlocalStorageに保存・復元</li>
-  </ul>
-  <h3>ver 1.0.11</h3>
-  <ul>
-    <li>Overlayのチームカラーをチーム名ごとの割り当て方式に変更</li>
-    <li>カラー候補を従来の赤・青・黄・緑の4色に統一</li>
-    <li>6v6・8v8・12v12のみカラー設定欄とカラー表示を有効化</li>
-    <li>3つの集計モードでカラー設定を共有し、localStorageに保存・復元</li>
-    <li>順位変動後もチーム名に紐づく色を維持し、改名時の自動引継ぎを行わない仕様に変更</li>
-    <li>コピー出力は従来形式を維持し、Overlayの0試合目コピーボタンなしを維持</li>
-  </ul>
-  <h3>ver 1.0.10</h3>
-  <ul>
-    <li>コピー用テキストからチームカラー表記を削除</li>
-    <li>Overlayとの互換性を改善</li>
-    <li>Overlay専用のチームカラー表示機能を追加</li>
-    <li>2チーム・3チーム・4チーム戦でカラー表示に対応</li>
-    <li>チームカラー表示のON/OFF設定を追加</li>
-    <li>Overlayページの0試合目コピーボタンが存在しないことを確認し、通常ページのコピー機能を維持</li>
-  </ul>
-  <h3>ver 1.0.9</h3>
-  <ul>
-    <li>個人点集計の一括登録処理を再設計</li>
-    <li>順位行数と各行人数からチーム形式を判定するよう改善</li>
-    <li>FFA、2v2、3v3、4v4、6v6、8v8、12v12形式に対応</li>
-    <li>プレイヤー名からMMR表記を除去するよう改善</li>
-    <li>一括登録失敗時に検出人数を表示するよう改善</li>
-    <li>コピー用テキストにチームカラー表記を追加</li>
-    <li>Overlayページの0試合目コピー機能を削除</li>
-  </ul>
-  <h3>ver 1.0.8</h3>
-  <ul>
-    <li>個人点集計の一括登録対応形式を整理</li>
-    <li>sq-list形式の読み取りに正式対応</li>
-    <li>queue-history形式の読み取りに正式対応</li>
-    <li>SQ形式のFFA判定を改善</li>
-    <li>Queue形式のFFA判定を改善</li>
-    <li>4v4および6v6形式の自動判定を改善</li>
-    <li>順位行数と人数からチーム形式を判定するよう改善</li>
-    <li>一括登録処理の安定性を向上</li>
-  </ul>
-  <h3>ver 1.0.7</h3>
-  <ul>
-    <li>個人点集計の一括登録処理を再修正</li>
-    <li>Room形式からチーム数とチーム人数を正しく判定するよう改善</li>
-    <li>RandomBot Scoreboard形式を優先して判定するよう改善</li>
-    <li>Player List形式のFFA判定を改善</li>
-    <li>FFA、2v2、3v3、4v4、6v6、8v8、12v12形式の自動判定精度を向上</li>
-    <li>Overlay画面のOBS表示部とコピー貼り付けエリアの間隔を拡大</li>
-  </ul>
-  <h3>ver 1.0.6</h3>
-  <ul>
-    <li>個人点集計の一括登録処理を再修正</li>
-    <li>Room形式からチーム数とチーム人数を正しく判定するよう改善</li>
-    <li>RandomBot Scoreboard形式からチーム形式を判定するよう改善</li>
-    <li>FFA、2v2、3v3、4v4、6v6、8v8、12v12形式の自動判定を修正</li>
-    <li>Overlay画面のOBS表示部と操作エリアの間隔を拡大</li>
-  </ul>
-  <h3>ver 1.0.5</h3>
-  <ul>
-    <li>通常コピーで0試合目出力に対応</li>
-    <li>試合未開始時でもコピー（1タップ）を利用できるよう改善</li>
-    <li>個人点集計の一括登録処理を全形式対応で修正</li>
-    <li>FFA、2v2、3v3、4v4、6v6、8v8、12v12形式の一括登録動作を改善</li>
-    <li>一括登録失敗時に検出人数を表示するよう改善</li>
-  </ul>
-  <h3>ver 1.0.4</h3>
-  <ul>
-    <li>OBS設定用の0試合目出力に対応</li>
-    <li>0試合目コピーのOBS貼り付け認識に対応</li>
-    <li>ライブ集計に戻すボタンを削除（既存の削除状態を維持）</li>
-    <li>Overlay画面下部の余白150pxを維持</li>
-    <li>Discord Room形式のバッククォート付き名簿解析を修正</li>
-    <li>一括登録失敗時に検出人数を表示</li>
-    <li>試合履歴コピーを3つの集計モードに対応し、試合ごとに空行で区切る形式に整理</li>
-    <li>通常コピーから各試合の得点一覧を削除</li>
-  </ul>
-  <h3>ver 1.0.3</h3>
-  <ul>
-    <li>0試合目のOBS表示に対応</li>
-    <li>ライブ集計に戻すボタンを削除</li>
-    <li>Overlay画面下部に余白を追加</li>
-    <li>Room形式のラウンジ名簿解析を修正</li>
-    <li>一括登録失敗時に検出人数を表示</li>
-    <li>試合履歴コピー機能を追加</li>
-  </ul>
-  <h3>ver 1.0.2</h3>
-  <ul>
-    <li>コピー用文章の試合表示を「3/5試合目」形式へ変更</li>
-    <li>コピー用文章から残り試合数表示を削除</li>
-    <li>コピー用文章に各試合ごとのチーム得点を追加</li>
-    <li>OBSオーバーレイ専用画面を追加</li>
-    <li>OBS反映ボタンを追加し、反映後に入力欄を自動クリア</li>
-    <li>Room形式のラウンジ名簿（6v6）に対応</li>
-    <li>Room MMR形式のFFA名簿に対応</li>
-    <li>Overlay画面の操作文字を拡大</li>
-  </ul>
-  <h3>ver 1.0.1</h3>
-  <ul>
-    <li>個人点集計の形式選択順を変更</li>
-    <li>OBS表示高さを調整可能に変更</li>
-    <li>タイトルを正式名称へ変更</li>
-    <li>変更履歴機能を追加</li>
-  </ul>
   <h3>ver 1.0.0</h3>
   <ul>
-    <li>ゲーム内配点集計を追加</li>
-    <li>順位・配点集計を追加</li>
-    <li>個人点集計を追加</li>
-    <li>OBSオーバーレイ対応</li>
-    <li>プレイヤー名一括登録対応</li>
-    <li>コピー（1タップ）対応</li>
-    <li>ブラウザ自動保存対応</li>
+    <li>リリース</li>
   </ul>
 </section>
 
@@ -607,9 +464,26 @@ function syncSettingsFromState(){
  syncMatch('A',state.A);syncMatch('B',state.B);syncMatch('C',state.C);
  $('pointsMode').value=state.pointsMode||'mkb';$('pointsModeC').value=state.C.pointsMode||'mkb';
 }
+function buildCompactStateForSave(){
+ const compact={};
+ for(const key of ['A','B']){
+  const cfg=state[key];
+  compact[key]={...cfg,matches:(cfg.matches||[]).slice(0,cfg.matchCount).map(match=>({
+   rally:String(match?.rally??''),
+   scores:Array.isArray(match?.scores)?match.scores.slice(0,cfg.teamCount):[],
+   teams:Array.isArray(match?.teams)?match.teams.slice(0,24):[]
+  }))};
+ }
+ const cfg=state.C;
+ compact.C={...cfg,
+  matches:(cfg.matches||[]).slice(0,cfg.matchCount).map(match=>({rally:String(match?.rally??'')})),
+  players:(cfg.players||[]).slice(0,24).map(player=>({name:String(player?.name??''),ranks:Array.isArray(player?.ranks)?player.ranks.slice(0,cfg.matchCount).map(v=>String(v??'')):[]}))
+ };
+ return compact;
+}
 function saveState(){
  try{
-  const payload={state:{A:state.A,B:state.B,C:state.C},pointsMode:state.pointsMode,activeTeamMode:state.activeTeamMode,externalOverlayData,obsPrefs};
+  const payload={state:buildCompactStateForSave(),pointsMode:state.pointsMode,activeTeamMode:state.activeTeamMode,externalOverlayData,obsPrefs};
   const raw=JSON.stringify(payload);localStorage.setItem(STORAGE_KEY,raw);
   $('saveStatus').textContent='入力内容を保存しました';
   if(saveStatusTimer)clearTimeout(saveStatusTimer);
@@ -632,41 +506,62 @@ function normalizeTeamColors(raw){
 }
 function activeTeamConfig(){return state.activeTeamMode==='B'?state.B:(state.activeTeamMode==='C'?state.C:state.A);}
 function teamColorForName(name){const color=obsPrefs.teamColors?.[String(name??'')];return TEAM_COLOR_VALUES.includes(color)?color:'';}
+let lastTeamColorNamesSignature=null;
 function refreshTeamColorSettings(){
  const section=$('teamColorSettings'),rows=$('teamColorRows'),toggle=$('showTeamColors');
  const selfSection=$('selfTeamSettings'),selfRows=$('selfTeamRows');
  if(!section||!rows||!toggle)return;
  const data=overlayTotals();
  const names=Array.from(new Set((data?.items||[]).map(item=>String(item?.name??'').trim()).filter(Boolean)));
- section.classList.remove('hidden');
- toggle.disabled=false;
- toggle.checked=obsPrefs.showTeamColors!==false;
+ const signature=JSON.stringify([...names].sort());
+ section.classList.remove('hidden');toggle.disabled=false;toggle.checked=obsPrefs.showTeamColors!==false;
  const choices=[['red','赤'],['blue','青'],['yellow','黄'],['green','緑']];
- rows.innerHTML=names.map((name,index)=>{
-  const selected=teamColorForName(name);
-  const radios=choices.map(([value,label])=>`<label class="team-color-option"><input type="radio" name="teamColorSetting${index}" value="${value}" data-team-name="${esc(name)}" ${selected===value?'checked':''}>${label}</label>`).join('');
-  return `<div class="team-color-setting"><strong>${esc(name)}</strong><div class="team-color-options">${radios}</div></div>`;
- }).join('')||'<p class="note">Overlayに表示するチーム名がありません。</p>';
- rows.querySelectorAll('input[type="radio"]').forEach(radio=>radio.addEventListener('change',()=>{
-  if(!radio.checked)return;
-  const name=radio.dataset.teamName,color=radio.value;
-  if(TEAM_COLOR_VALUES.includes(color))obsPrefs.teamColors[name]=color;else delete obsPrefs.teamColors[name];
-  saveState();renderOverlay();
- }));
- if(selfSection&&selfRows){
-  selfSection.classList.remove('hidden');
-  const savedSelfName=String(obsPrefs.selfTeamName??'');
-  const currentSelectionExists=names.includes(savedSelfName);
-  const noneChecked=!savedSelfName||!currentSelectionExists;
-  const noneOption=`<label class="self-team-option"><input type="radio" name="selfTeamSetting" value="" ${noneChecked?'checked':''}>指定なし</label>`;
-  const teamOptions=names.map(name=>`<label class="self-team-option"><input type="radio" name="selfTeamSetting" value="${esc(name)}" ${savedSelfName===name?'checked':''}>${esc(name)}</label>`).join('');
-  selfRows.innerHTML=noneOption+teamOptions||'<p class="note">Overlayに表示するチーム名がありません。</p>';
-  selfRows.querySelectorAll('input[type="radio"]').forEach(radio=>radio.addEventListener('change',()=>{
+ const namesChanged=signature!==lastTeamColorNamesSignature;
+ if(namesChanged){
+  rows.innerHTML=names.map((name,index)=>{
+   const selected=teamColorForName(name);
+   const radios=choices.map(([value,label])=>`<label class="team-color-option"><input type="radio" name="teamColorSetting${index}" value="${value}" data-team-name="${esc(name)}" ${selected===value?'checked':''}>${label}</label>`).join('');
+   return `<div class="team-color-setting"><strong>${esc(name)}</strong><div class="team-color-options">${radios}</div></div>`;
+  }).join('')||'<p class="note">Overlayに表示するチーム名がありません。</p>';
+  rows.querySelectorAll('input[type="radio"]').forEach(radio=>radio.addEventListener('change',()=>{
    if(!radio.checked)return;
-   obsPrefs.selfTeamName=String(radio.value??'').slice(0,40);
+   const name=radio.dataset.teamName,color=radio.value;
+   if(TEAM_COLOR_VALUES.includes(color))obsPrefs.teamColors[name]=color;else delete obsPrefs.teamColors[name];
    saveState();renderOverlay();
   }));
+  if(selfRows){
+   const savedSelfName=String(obsPrefs.selfTeamName??'');
+   const noneChecked=!savedSelfName||!names.includes(savedSelfName);
+   const noneOption=`<label class="self-team-option"><input type="radio" name="selfTeamSetting" value="" ${noneChecked?'checked':''}>指定なし</label>`;
+   const teamOptions=names.map(name=>`<label class="self-team-option"><input type="radio" name="selfTeamSetting" value="${esc(name)}" ${savedSelfName===name?'checked':''}>${esc(name)}</label>`).join('');
+   selfRows.innerHTML=noneOption+teamOptions||'<p class="note">Overlayに表示するチーム名がありません。</p>';
+   selfRows.querySelectorAll('input[type="radio"]').forEach(radio=>radio.addEventListener('change',()=>{
+    if(!radio.checked)return;
+    obsPrefs.selfTeamName=String(radio.value??'').slice(0,40);
+    saveState();renderOverlay();
+   }));
+  }
+  lastTeamColorNamesSignature=signature;
+ }else{
+  // Keep existing radio DOM/listeners; only synchronize checked state.
+  rows.querySelectorAll('input[type="radio"][data-team-name]').forEach(radio=>{
+   radio.checked=teamColorForName(radio.dataset.teamName)===radio.value;
+  });
+  if(selfRows){
+   const selected=String(obsPrefs.selfTeamName??'');
+   selfRows.querySelectorAll('input[type="radio"]').forEach(radio=>{radio.checked=String(radio.value??'')===selected;});
+  }
  }
+ if(selfSection&&selfRows)selfSection.classList.remove('hidden');
+}
+function pruneTeamColorsForRosterChange(previousItems,nextItems){
+ const previous=Array.from(new Set((previousItems||[]).map(item=>String(item?.name??'').trim()).filter(Boolean))).sort();
+ const next=Array.from(new Set((nextItems||[]).map(item=>String(item?.name??'').trim()).filter(Boolean))).sort();
+ if(!previous.length||!next.length||JSON.stringify(previous)===JSON.stringify(next))return false;
+ const keep=new Set(next),clean=Object.create(null);
+ Object.keys(obsPrefs.teamColors||{}).forEach(name=>{if(keep.has(name)&&TEAM_COLOR_VALUES.includes(obsPrefs.teamColors[name]))clean[name]=obsPrefs.teamColors[name];});
+ obsPrefs.teamColors=clean;
+ return true;
 }
 function num(v){if(String(v??'').trim()==='')return null;const n=Number(v);return Number.isFinite(n)?n:null;}
 function makeMatch(teamCount){return {rally:'',scores:Array(teamCount).fill(''),teams:Array(24).fill('')};}
@@ -815,6 +710,14 @@ function parseSupportedHistoryRoster(raw){
   rows.push({rank,members});
  }
  rows.sort((a,b)=>a.rank-b.rank);
+ const sizeFrequency=new Map();rows.forEach(row=>sizeFrequency.set(row.members.length,(sizeFrequency.get(row.members.length)||0)+1));
+ const expectedTeamSize=rows.reduce((best,row)=>!best||sizeFrequency.get(row.members.length)>sizeFrequency.get(best.members.length)?row:best,null)?.members.length||0;
+ for(const row of rows){
+  if(row.members.length!==expectedTeamSize){
+   const detectedSoFar=rows.reduce((sum,item)=>sum+item.members.length,0);
+   return {error:`${row.rank}位の人数が一致しません。基準は${expectedTeamSize}人ですが、この行は${row.members.length}人です。順位行を確認してください。`,detected:detectedSoFar};
+  }
+ }
  const detected=rows.reduce((sum,row)=>sum+row.members.length,0);
  const rowCount=rows.length;
  if(detected!==24){
@@ -1155,6 +1058,8 @@ function applyExternalOverlayFromCopy(){
  if(!raw){$('obsPasteStatus').className='status bad';$('obsPasteStatus').textContent='先にコピー文章を貼り付けてください。';return;}
  const parsed=parseRankingCopy(raw);
  if(!parsed){$('obsPasteStatus').className='status bad';$('obsPasteStatus').textContent='順位表示コピーを認識できません。先頭行と「1位 チーム名：得点点」または「チーム名 0点」の行を含めて貼り付けてください。';return;}
+ const previousItems=externalOverlayData?.items||[];
+ pruneTeamColorsForRosterChange(previousItems,parsed.items);
  externalOverlayData=parsed;$('obsPasteInput').value='';$('obsPasteStatus').className='status good';$('obsPasteStatus').textContent=`OBS表示に反映しました：${parsed.latestMatch}/${parsed.matchCount}試合／${parsed.items.length}チーム`;
  renderOverlay();saveState();
 }
