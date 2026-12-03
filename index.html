@@ -230,10 +230,19 @@ body.overlay-mode #overall-wrapper textarea{font-size:20px!important}
     <h2>順位表示のコピーを貼り付け</h2>
     <p class="note">別のPC・端末で通常の「コピー（1タップ）」を押し、その文章をここに貼り付けてから「反映」を押してください。</p>
     <textarea id="obsPasteInput" rows="4" spellcheck="false" placeholder="【0/5試合目】
+
 A 0点
 B 0点
+C 0点
+D 0点
+
 走ったラリー：
-     </textarea>
+
+または
+【1/5試合目】アイス
+1位 A：120点
+2位 B：80点（-40）
+走ったラリー：アイス"></textarea>
     <div class="actions"><button id="applyObsPaste" class="primary">反映</button></div>
     <div id="obsPasteStatus" class="status">コピー文章を貼り付けて「反映」を押してください。</div>
   </section>
@@ -354,7 +363,7 @@ B 0点
   <p>入力内容は、このブラウザに自動保存されます。</p>
   <ul>
     <li><b>ゲーム内配点：</b>チームごと・試合ごとの得点を表に入力します。表内では↑↓←→で入力枠を移動できます。</li>
-    <li><b>順位・配点集計：</b>各試合の順位欄にチームのショートカットキーを入力します。Enter／↓で次の順位、↑／Backspaceで上の順位、←→で試合列を移動できます。</li>
+    <li><b>順位・配点集計：</b>各試合の順位欄にチームのショートカットキーを入力します。Enter／↓で次の順位、↑／Backspaceで上の順位、←→で試合列を移動できます。Deleteで割り当て解除、Ctrl／⌘+Zで取り消せます。</li>
     <li><b>個人点集計：</b>チーム名、プレイヤー名、各試合のラリー名と順位を入力します。順位欄は↑↓←→で移動できます。FFA（1v1）ではチーム名の設定は不要です。</li>
   </ul>
 </section>
@@ -363,8 +372,8 @@ B 0点
   <p>OBSの「ブラウザソース」に、次のURLを設定してください。</p>
   <div class="url-copy-row"><code id="obsBrowserUrl">https://matchatoad.github.io/mario-kart-knockout-tour-scoring-tool/?overlay=1</code><button class="primary" id="copyObsUrl">URLをコピー</button></div>
   <p>ブラウザソースの幅・高さは、まず <b>1000 × 960</b> を目安に設定してください。ソースを右クリックして「対話」を開くと、下側の操作画面から集計できます。</p>
-  <p>別のPC・端末で集計し、各モードの通常の「コピー（1タップ）」を押してください。OBSの対話画面にある「順位表示のコピーを貼り付け」欄へ文章を貼り付けて「反映」を押すと、配信画面に反映されます。</p>
-  <p class="note">Discordなどへ投稿する通常の順位表示テキストを使います。</p>
+  <p>OBSの対話画面で入力しにくい場合は、別のPC・端末で集計し、各モードの通常の「コピー（1タップ）」を押してください。OBSの対話画面にある「順位表示のコピーを貼り付け」欄へ文章を貼り付けて「反映」を押すと、配信画面に反映されます。</p>
+  <p class="note">専用のOBS用コピーではなく、Discordなどへ投稿する通常の順位表示テキストをそのまま使えます。</p>
 </section>
 
 <section id="changelog" class="panel help-panel">
