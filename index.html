@@ -397,8 +397,8 @@ const state={
  C:{teamCount:4,names:defaultNames.slice(),matchCount:5,pointsMode:'mkb',customPoints:pointsMKB.map(String),customPointsInitialized:false,players:makeDefaultPlayers(),matches:[]},
  pointsMode:'mkb',activeTeamMode:'A'
 };
-const STORAGE_KEY='mkwd_ko_score_culculator';
-const PREVIOUS_STORAGE_KEYS=[];
+const STORAGE_KEY='mkwd_ko_score_aggregation_v21';
+const PREVIOUS_STORAGE_KEYS=['mk8dx_score_aggregation_v16','mk8dx_score_aggregation_v15','mk8dx_score_aggregation_v14','mk8dx_score_aggregation_v13','mk8dx_score_aggregation_v12','mk8dx_score_aggregation_v11','mk8dx_score_aggregation_v10','mk8dx_score_aggregation_v9','mk8dx_score_aggregation_v8'];
 const allowedA=[2,3,4],allowedB=[2,3,4,6,8,12],allowedC=[2,3,4,6,8,12,24];
 let undoStackB=[];
 let toastTimer=null;
