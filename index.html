@@ -372,11 +372,11 @@ D 0点
   <h2>変更履歴</h2>
   <h3>ver 1.0.1</h3>
   <ul>
-    <li>軽微な問題点を修正</li>
+    <li>・軽微な問題点を修正</li>
   </ul>
   <h3>ver 1.0.0</h3>
   <ul>
-    <li>リリース</li>
+    <li>・リリース</li>
   </ul>
 </section>
 
@@ -403,7 +403,7 @@ const state={
  pointsMode:'mkb',activeTeamMode:'A'
 };
 const STORAGE_KEY='mkwd_ko_score_calculator_v1';
-const PREVIOUS_STORAGE_KEYS=['mkwd_ko_score_culculator_v1','mkwd_ko_score_culculator_v0'];
+const PREVIOUS_STORAGE_KEYS=[];
 const allowedA=[2,3,4],allowedB=[2,3,4,6,8,12],allowedC=[2,3,4,6,8,12,24];
 let undoStackB=[];
 let toastTimer=null;
@@ -427,7 +427,7 @@ function loadSavedState(){
    if(allowed.includes(Number(src.teamCount)))dst.teamCount=Number(src.teamCount);
    const count=Number(src.matchCount);if(Number.isInteger(count)&&count>=1&&count<=100)dst.matchCount=count;
    if(Array.isArray(src.names))dst.names=src.names.slice(0,12).map(v=>String(v??''));
-   if(key==='B'&&Array.isArray(src.keys)){dst.keys=src.keys.slice(0,12).map(v=>String(v??''));if(sourceKey==='mkwd_ko_score_culculator_v0'&&dst.keys[11]==='=')dst.keys[11]='^';while(dst.keys.length<12)dst.keys.push(['1','2','3','4','5','6','7','8','9','0','-','^'][dst.keys.length]);}
+   if(key==='B'&&Array.isArray(src.keys)){dst.keys=src.keys.slice(0,12).map(v=>String(v??''));if(sourceKey==='mkwd_ko_score_calculator_v0'&&dst.keys[11]==='=')dst.keys[11]='^';while(dst.keys.length<12)dst.keys.push(['1','2','3','4','5','6','7','8','9','0','-','^'][dst.keys.length]);}
    if(Array.isArray(src.matches))dst.matches=src.matches.slice(0,100).map(m=>({rally:String(m?.rally??''),scores:Array.isArray(m?.scores)?m.scores.slice(0,12).map(v=>String(v??'')):[],teams:Array.isArray(m?.teams)?m.teams.slice(0,24).map(v=>v===''?'':String(v??'')):Array(24).fill('')}));
    if(key==='B'){
     if(Array.isArray(src.customPoints))dst.customPoints=src.customPoints.slice(0,24).map(v=>String(v??''));
@@ -435,7 +435,7 @@ function loadSavedState(){
    }
   }
   const oldMode=saved.pointsMode;
-  if(['game','mkb','custom'].includes(oldMode))state.pointsMode=(sourceKey==='mkwd_ko_score_culculator_v0'&&oldMode==='game')?'mkb':oldMode;
+  if(['game','mkb','custom'].includes(oldMode))state.pointsMode=(sourceKey==='mkwd_ko_score_calculator_v0'&&oldMode==='game')?'mkb':oldMode;
   if(['A','B','C'].includes(saved.activeTeamMode))state.activeTeamMode=saved.activeTeamMode;
   if(saved.externalOverlayData&&['mkwd-ko-overlay-v1'].includes(saved.externalOverlayData.type))externalOverlayData=normalizeOverlayData(saved.externalOverlayData);
   const c=saved.state.C;
