@@ -224,7 +224,7 @@ body.overlay-mode #overall-wrapper textarea{font-size:20px!important}
 </head>
 <body>
 <div id="overall-wrapper">
-<header><h1>マリオカートワールド<br>サバイバルモード<br>自動得点集計ツール</h1><div class="version-label">Version 1.0.0</div><p>① ゲーム内配点　／　② 順位・配点集計　／　③ 個人点集計</p><div id="saveStatus" class="save-note">入力内容はこのブラウザに自動保存されます。</div><button type="button" id="copyObsUrlTop" class="header-url-button">OBS URLをコピー</button></header>
+<header><h1>マリオカートワールド<br>サバイバルモード<br>自動得点集計ツール</h1><div class="version-label">Version 1.0.1</div><p>① ゲーム内配点　／　② 順位・配点集計　／　③ 個人点集計</p><div id="saveStatus" class="save-note">入力内容はこのブラウザに自動保存されます。</div><button type="button" id="copyObsUrlTop" class="header-url-button">OBS URLをコピー</button></header>
 <main>
   <section id="obsPastePanel" class="panel obs-paste-panel">
     <h2>順位表示のコピーを貼り付け</h2>
@@ -253,7 +253,7 @@ D 0点
     
     <div id="teamColorSettings" class="team-color-settings hidden">
       <h3>チーム別カラー割り当て</h3>
-      <p class="note">Overlayに現在表示されているチーム名ごとに色を設定します。未設定は標準表示です。色は3つの集計モードで共通です。</p>
+      <p class="note">Overlayに現在表示されているチーム名ごとに色を設定します。「無色」は標準背景で表示します。色は3つの集計モードで共通です。</p>
       <div id="teamColorRows" class="team-color-rows"></div>
     </div>
     <div id="selfTeamSettings" class="team-color-settings hidden">
@@ -370,6 +370,10 @@ D 0点
 
 <section id="changelog" class="panel help-panel">
   <h2>変更履歴</h2>
+  <h3>ver 1.0.1</h3>
+  <ul>
+    <li>軽微な問題点を修正</li>
+  </ul>
   <h3>ver 1.0.0</h3>
   <ul>
     <li>リリース</li>
@@ -398,8 +402,8 @@ const state={
  C:{teamCount:4,names:defaultNames.slice(),matchCount:5,pointsMode:'mkb',customPoints:pointsMKB.map(String),customPointsInitialized:false,players:makeDefaultPlayers(),matches:[]},
  pointsMode:'mkb',activeTeamMode:'A'
 };
-const STORAGE_KEY='mkwd_ko_score_culculator_v1';
-const PREVIOUS_STORAGE_KEYS=['mkwd_ko_score_culculator_v0'];
+const STORAGE_KEY='mkwd_ko_score_calculator_v1';
+const PREVIOUS_STORAGE_KEYS=['mkwd_ko_score_culculator_v1','mkwd_ko_score_culculator_v0'];
 const allowedA=[2,3,4],allowedB=[2,3,4,6,8,12],allowedC=[2,3,4,6,8,12,24];
 let undoStackB=[];
 let toastTimer=null;
@@ -490,6 +494,8 @@ function saveState(){
 loadSavedState();
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function teamName(cfg,i){return (cfg.names[i]||'').trim()||String.fromCharCode(65+i);}
+function normalTeamColorAttribute(teamCount,teamIndex){const count=Number(teamCount),index=Number(teamIndex);return count>0&&count<=4&&Number.isInteger(index)&&index>=0&&index<count&&index<4?` data-team-color="${index}"`:'';}
+function setNormalTeamColor(el,teamCount,teamIndex){if(!el)return;const attr=normalTeamColorAttribute(teamCount,teamIndex);if(attr)el.setAttribute('data-team-color',String(Number(teamIndex)));else el.removeAttribute('data-team-color');}
 function normalizeTeamColors(raw){
  const clean=Object.create(null);
  if(!raw||typeof raw!=='object'||Array.isArray(raw))return clean;
@@ -507,7 +513,7 @@ function refreshTeamColorSettings(){
  const names=Array.from(new Set((data?.items||[]).map(item=>String(item?.name??'').trim()).filter(Boolean)));
  const signature=JSON.stringify([...names].sort());
  section.classList.remove('hidden');toggle.disabled=false;toggle.checked=obsPrefs.showTeamColors!==false;
- const choices=[['red','赤'],['blue','青'],['yellow','黄'],['green','緑']];
+ const choices=[['','無色'],['red','赤'],['blue','青'],['yellow','黄'],['green','緑']];
  const namesChanged=signature!==lastTeamColorNamesSignature;
  if(namesChanged){
   rows.innerHTML=names.map((name,index)=>{
@@ -613,13 +619,13 @@ function displayPlayerNameC(playerIndex){return String(state.C.players[playerInd
 function individualTeamName(playerIndex){return state.C.teamCount===24?'FFA':teamName(state.C,individualTeamIndex(playerIndex));}
 function displayTeamNameC(teamIndex){return state.C.teamCount===24?displayPlayerNameC(teamIndex):teamName(state.C,teamIndex);}
 function latestUsedIndexC(cfg=state.C){for(let i=cfg.matchCount-1;i>=0;i--){const m=cfg.matches[i]||{};if((m.rally||'').trim()||cfg.players.some(p=>String(p.ranks[i]??'').trim()!==''))return i;}return -1;}
-function updateIndividualTeamLabelsC(){document.querySelectorAll('#individualTable .player-team-label').forEach(el=>{const i=Number(el.dataset.player);const ti=individualTeamIndex(i);el.textContent=individualTeamName(i);el.dataset.teamColor=String(ti%12);});}
+function updateIndividualTeamLabelsC(){document.querySelectorAll('#individualTable .player-team-label').forEach(el=>{const i=Number(el.dataset.player);const ti=individualTeamIndex(i);el.textContent=individualTeamName(i);setNormalTeamColor(el,state.C.teamCount,ti);});}
 function renderTeamNamesC(){
  const cfg=state.C,box=$('teamNamesC');box.innerHTML='';
  const section=$('teamNameSectionC');section.classList.toggle('hidden',cfg.teamCount===24);
  if(cfg.teamCount===24){$('rosterCountsC').textContent='FFA（1v1）：各プレイヤーが個別のチームとして集計されます。';return;}
  for(let i=0;i<cfg.teamCount;i++){
-  const d=document.createElement('div');d.className='field team-name-field team-color-field';if(i<12)d.dataset.teamColor=String(i);
+  const d=document.createElement('div');d.className='field team-name-field team-color-field';if(cfg.teamCount<=4&&i<4)d.dataset.teamColor=String(i);
   d.innerHTML=`<label for="nameC${i}">チーム${i+1}名（${24/cfg.teamCount}人）</label><input id="nameC${i}" maxlength="40" value="${esc(teamName(cfg,i))}">`;
   box.appendChild(d);d.querySelector('input').addEventListener('input',e=>{cfg.names[i]=e.target.value;updateIndividualTeamLabelsC();refreshTeamColorSettings();updateC();});
  }
@@ -794,18 +800,18 @@ function attachV17Tools(){
 
 // ---------------- Section 1 ----------------
 function resizeA(){ensureMatches(state.A,'A');}
-function renderTeamNamesA(){const cfg=state.A,box=$('teamNamesA');box.innerHTML='';for(let i=0;i<cfg.teamCount;i++){const d=document.createElement('div');d.className='field team-name-field team-color-field';if(i<12)d.dataset.teamColor=String(i);d.innerHTML=`<label for="nameA${i}">チーム${i+1}名</label><input id="nameA${i}" maxlength="40" value="${esc(teamName(cfg,i))}">`;box.appendChild(d);d.querySelector('input').addEventListener('input',e=>{cfg.names[i]=e.target.value;refreshTeamColorSettings();updateA();});}}
+function renderTeamNamesA(){const cfg=state.A,box=$('teamNamesA');box.innerHTML='';for(let i=0;i<cfg.teamCount;i++){const d=document.createElement('div');d.className='field team-name-field team-color-field';if(i<cfg.teamCount&&cfg.teamCount<=4&&i<4)d.dataset.teamColor=String(i);d.innerHTML=`<label for="nameA${i}">チーム${i+1}名</label><input id="nameA${i}" maxlength="40" value="${esc(teamName(cfg,i))}">`;box.appendChild(d);d.querySelector('input').addEventListener('input',e=>{cfg.names[i]=e.target.value;refreshTeamColorSettings();updateA();});}}
 function renderMatchesA(){
  const cfg=state.A;resizeA();
  $('gameHeadA').innerHTML=`<tr><th class="team-col">チーム</th>${Array.from({length:cfg.matchCount},(_,m)=>`<th class="match-col"><div>${m+1}試合目</div>${rallyControlHTML('A',m,cfg.matches[m].rally)}</th>`).join('')}<th class="total-col">累計点</th></tr>`;
- $('gameBodyA').innerHTML=Array.from({length:cfg.teamCount},(_,t)=>`<tr><td class="team-col"><span class="team-name-chip" data-team-color="${t}" id="gameTeamNameA${t}">${esc(teamName(cfg,t))}</span></td>${Array.from({length:cfg.matchCount},(_,m)=>`<td class="match-col"><input type="number" min="0" step="1" inputmode="numeric" class="game-score" data-match="${m}" data-team="${t}" value="${esc(cfg.matches[m].scores[t]??'')}" aria-label="${teamName(cfg,t)} ${m+1}試合目の得点" placeholder="点"></td>`).join('')}<td class="total-col" id="gameTeamTotalA${t}">0点</td></tr>`).join('');
+ $('gameBodyA').innerHTML=Array.from({length:cfg.teamCount},(_,t)=>`<tr><td class="team-col"><span class="team-name-chip"${normalTeamColorAttribute(cfg.teamCount,t)} id="gameTeamNameA${t}">${esc(teamName(cfg,t))}</span></td>${Array.from({length:cfg.matchCount},(_,m)=>`<td class="match-col"><input type="number" min="0" step="1" inputmode="numeric" class="game-score" data-match="${m}" data-team="${t}" value="${esc(cfg.matches[m].scores[t]??'')}" aria-label="${teamName(cfg,t)} ${m+1}試合目の得点" placeholder="点"></td>`).join('')}<td class="total-col" id="gameTeamTotalA${t}">0点</td></tr>`).join('');
 }
-function renderRanking(elementId,cfg,totals){const ranked=rankTeams(totals.map((score,index)=>({score,index,name:teamName(cfg,index)})));$(elementId).innerHTML=`<div class="table-wrap"><table><thead><tr><th>順位</th><th>チーム</th><th>累計得点</th><th>直前との差</th></tr></thead><tbody>${ranked.map((r,i)=>`<tr><td class="rank">${r.rank}位</td><td><span class="team-name-chip" data-team-color="${r.index<12?r.index:'other'}">${esc(r.name)}</span></td><td>${r.score}点</td><td>${i===0?'—':signed(r.score-ranked[i-1].score)}</td></tr>`).join('')}</tbody></table></div>`;}
+function renderRanking(elementId,cfg,totals){const ranked=rankTeams(totals.map((score,index)=>({score,index,name:teamName(cfg,index)})));$(elementId).innerHTML=`<div class="table-wrap"><table><thead><tr><th>順位</th><th>チーム</th><th>累計得点</th><th>直前との差</th></tr></thead><tbody>${ranked.map((r,i)=>`<tr><td class="rank">${r.rank}位</td><td><span class="team-name-chip"${normalTeamColorAttribute(cfg.teamCount,r.index)}>${esc(r.name)}</span></td><td>${r.score}点</td><td>${i===0?'—':signed(r.score-ranked[i-1].score)}</td></tr>`).join('')}</tbody></table></div>`;}
 function updateA(){
  const cfg=state.A,totals=Array(cfg.teamCount).fill(0),warnings=[];let hasAny=false;
  for(let t=0;t<cfg.teamCount;t++){
   const nameEl=$(`gameTeamNameA${t}`),totalEl=$(`gameTeamTotalA${t}`);
-  if(nameEl){nameEl.textContent=teamName(cfg,t);nameEl.dataset.teamColor=String(t);}
+  if(nameEl){nameEl.textContent=teamName(cfg,t);setNormalTeamColor(nameEl,cfg.teamCount,t);}
   if(totalEl)totalEl.textContent=`${cfg.matches.slice(0,cfg.matchCount).reduce((sum,m)=>{const v=num(m.scores[t]??'');return sum+(v!==null&&v>=0&&Number.isInteger(v)?v:0);},0)}点`;
  }
  $('gameStatusesA').innerHTML='';
@@ -834,7 +840,7 @@ function resizeB(){ensureMatches(state.B,'B');}
 function renderTeamNamesB(){
  const cfg=state.B,box=$('teamNamesB');box.innerHTML='';
  for(let i=0;i<cfg.teamCount;i++){
-  const d=document.createElement('div');d.className='field team-name-field team-color-field';if(i<12)d.dataset.teamColor=String(i);
+  const d=document.createElement('div');d.className='field team-name-field team-color-field';if(cfg.teamCount<=4&&i<4)d.dataset.teamColor=String(i);
   d.innerHTML=`<div class="team-config-row"><div class="field"><label for="nameB${i}">チーム${i+1}名</label><input id="nameB${i}" maxlength="40" value="${esc(teamName(cfg,i))}"></div><div class="field key-field"><label for="keyB${i}">割当キー</label><input id="keyB${i}" class="team-key" maxlength="1" autocomplete="off" autocapitalize="off" value="${esc(cfg.keys[i]||'')}"></div></div>`;
   box.appendChild(d);
   d.querySelector(`#nameB${i}`).addEventListener('input',e=>{cfg.names[i]=e.target.value;updateAssignedCellLabelsB();refreshTeamColorSettings();updateB();});
@@ -857,12 +863,12 @@ function renderRankTableB(){
   const pointCell=state.pointsMode==='custom'?`<input type="number" min="0" step="1" class="custom-point" data-rank="${rank}" value="${esc(state.B.customPoints[rank]??'')}" aria-label="${rank+1}位の配点">`:`${points[rank]}`;
   rows+=`<tr><td class="rank-col rank-label">${rank+1}位</td><td class="point-col">${pointCell}</td>${Array.from({length:cfg.matchCount},(_,m)=>{
    const selected=cfg.matches[m].teams[rank]??'';const shown=selected!==''&&Number.isInteger(Number(selected))&&Number(selected)<cfg.teamCount?teamName(cfg,Number(selected)):'';
-   return `<td class="match-col"><input type="text" class="rank-team" data-rank="${rank}" data-match="${m}" data-selected="${esc(selected)}" data-team-color="${selected!==''&&Number(selected)<12?esc(selected):'other'}" value="${esc(shown)}" placeholder="キーを入力" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${m+1}試合目 ${rank+1}位のチーム。ショートカットキーを入力"></td>`;
+   return `<td class="match-col"><input type="text" class="rank-team" data-rank="${rank}" data-match="${m}" data-selected="${esc(selected)}"${selected!==''?normalTeamColorAttribute(cfg.teamCount,Number(selected)):''} value="${esc(shown)}" placeholder="キーを入力" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${m+1}試合目 ${rank+1}位のチーム。ショートカットキーを入力"></td>`;
   }).join('')}</tr>`;
  }
  $('rankBody').innerHTML=rows;
 }
-function updateAssignedCellLabelsB(){document.querySelectorAll('.rank-team').forEach(el=>{const selected=el.dataset.selected??'';if(selected!==''&&Number.isInteger(Number(selected))&&Number(selected)<state.B.teamCount){el.value=teamName(state.B,Number(selected));el.dataset.teamColor=Number(selected)<12?String(Number(selected)):'other';}else{el.value='';el.dataset.teamColor='other';}});}
+function updateAssignedCellLabelsB(){document.querySelectorAll('.rank-team').forEach(el=>{const selected=el.dataset.selected??'';if(selected!==''&&Number.isInteger(Number(selected))&&Number(selected)<state.B.teamCount){el.value=teamName(state.B,Number(selected));setNormalTeamColor(el,state.B.teamCount,Number(selected));}else{el.value='';el.removeAttribute('data-team-color');}});}
 function updateCountsB(){const cfg=state.B;const expected=24/cfg.teamCount;$('rosterCounts').textContent=`各試合の目標人数：${cfg.names.slice(0,cfg.teamCount).map((_,i)=>`${teamName(cfg,i)} ${expected}人`).join(' ／ ')}（合計24人）`; }
 function updateB(){
  const cfg=state.B,pts=selectedPoints(),totals=Array(cfg.teamCount).fill(0),warnings=[];let any=false;
@@ -890,17 +896,17 @@ function renderCustomPointsC(){
 function renderIndividualTableC(){
  ensurePlayersC();const cfg=state.C;
  $('individualHead').innerHTML=`<tr><th class="team-col">チーム</th><th class="player-col">プレイヤー名</th><th class="total-col">累計点</th>${Array.from({length:cfg.matchCount},(_,m)=>`<th class="match-col-c"><div>${m+1}試合目</div>${rallyControlHTML('C',m,cfg.matches[m]?.rally||'')}</th>`).join('')}</tr>`;
- $('individualBody').innerHTML=cfg.players.map((p,i)=>{const ti=individualTeamIndex(i),teamLabel=individualTeamName(i);return `<tr><td class="team-col"><span class="team-name-chip player-team-label" data-player="${i}" data-team-color="${ti%12}">${esc(teamLabel)}</span></td><td class="player-col"><input class="player-name-c" data-player="${i}" maxlength="40" value="${esc(p.name)}" aria-label="プレイヤー${i+1}の名前" placeholder="プレイヤー名"></td><td class="total-col" id="playerTotalC${i}">0点</td>${Array.from({length:cfg.matchCount},(_,m)=>`<td class="match-col-c"><input class="individual-rank" type="number" min="1" max="24" step="1" inputmode="numeric" data-player="${i}" data-match="${m}" value="${esc(p.ranks[m]??'')}" aria-label="${displayPlayerNameC(i)} ${m+1}試合目の順位" placeholder="順位"></td>`).join('')}</tr>`;}).join('');
+ $('individualBody').innerHTML=cfg.players.map((p,i)=>{const ti=individualTeamIndex(i),teamLabel=individualTeamName(i);return `<tr><td class="team-col"><span class="team-name-chip player-team-label" data-player="${i}"${normalTeamColorAttribute(cfg.teamCount,ti)}>${esc(teamLabel)}</span></td><td class="player-col"><input class="player-name-c" data-player="${i}" maxlength="40" value="${esc(p.name)}" aria-label="プレイヤー${i+1}の名前" placeholder="プレイヤー名"></td><td class="total-col" id="playerTotalC${i}">0点</td>${Array.from({length:cfg.matchCount},(_,m)=>`<td class="match-col-c"><input class="individual-rank" type="number" min="1" max="24" step="1" inputmode="numeric" data-player="${i}" data-match="${m}" value="${esc(p.ranks[m]??'')}" aria-label="${displayPlayerNameC(i)} ${m+1}試合目の順位" placeholder="順位"></td>`).join('')}</tr>`;}).join('');
 }
 function renderRankingC(items){
  if(!items.length){$('rankingC').textContent='順位を入力してください。';return;}
  const ranked=rankTeams(items);
- $('rankingC').innerHTML=`<div class="table-wrap"><table><thead><tr><th>順位</th><th>チーム</th><th>プレイヤー</th><th>累計得点</th><th>直前との差</th></tr></thead><tbody>${ranked.map((r,i)=>`<tr><td class="rank">${r.rank}位</td><td>${esc(individualTeamName(r.index))}</td><td>${esc(displayPlayerNameC(r.index))}</td><td>${r.score}点</td><td>${i===0?'—':signed(r.score-ranked[i-1].score)}</td></tr>`).join('')}</tbody></table></div>`;
+ $('rankingC').innerHTML=`<div class="table-wrap"><table><thead><tr><th>順位</th><th>チーム</th><th>プレイヤー</th><th>累計得点</th><th>直前との差</th></tr></thead><tbody>${ranked.map((r,i)=>`<tr><td class="rank">${r.rank}位</td><td><span class="team-name-chip"${normalTeamColorAttribute(state.C.teamCount,individualTeamIndex(r.index))}>${esc(individualTeamName(r.index))}</span></td><td>${esc(displayPlayerNameC(r.index))}</td><td>${r.score}点</td><td>${i===0?'—':signed(r.score-ranked[i-1].score)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function renderTeamRankingC(items){
  if(!items.length){$('teamRankingC').textContent='順位を入力してください。';return;}
  const ranked=rankTeams(items);
- $('teamRankingC').innerHTML=`<div class="table-wrap"><table><thead><tr><th>順位</th><th>チーム</th><th>累計得点</th><th>直前との差</th></tr></thead><tbody>${ranked.map((r,i)=>`<tr><td class="rank">${r.rank}位</td><td><span class="team-name-chip" data-team-color="${r.index%12}">${esc(r.name)}</span></td><td>${r.score}点</td><td>${i===0?'—':signed(r.score-ranked[i-1].score)}</td></tr>`).join('')}</tbody></table></div>`;
+ $('teamRankingC').innerHTML=`<div class="table-wrap"><table><thead><tr><th>順位</th><th>チーム</th><th>累計得点</th><th>直前との差</th></tr></thead><tbody>${ranked.map((r,i)=>`<tr><td class="rank">${r.rank}位</td><td><span class="team-name-chip"${normalTeamColorAttribute(state.C.teamCount,r.index)}>${esc(r.name)}</span></td><td>${r.score}点</td><td>${i===0?'—':signed(r.score-ranked[i-1].score)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function calculateIndividualC(){
  ensurePlayersC();const cfg=state.C,pts=selectedPointsC(),playerTotals=Array(24).fill(0),teamTotals=Array(cfg.teamCount).fill(0),hasRank=Array(24).fill(false),hasTeam=Array(cfg.teamCount).fill(false);let entered=0,invalid=0,usedMatches=0;const warnings=[];
@@ -1142,10 +1148,10 @@ function pushUndo(action){undoStackB.push(action);if(undoStackB.length>25)undoSt
 function assignRankCell(el,teamIndex,advance=true){
  const m=Number(el.dataset.match),r=Number(el.dataset.rank);if(!state.B.matches[m]||teamIndex<0||teamIndex>=state.B.teamCount)return;
  const old=state.B.matches[m].teams[r]??'';const next=String(teamIndex);if(old!==next)pushUndo({type:'cell',m,r,old});
- state.B.matches[m].teams[r]=next;el.dataset.selected=next;el.value=teamName(state.B,teamIndex);el.dataset.teamColor=teamIndex<12?String(teamIndex):'other';updateB();
+ state.B.matches[m].teams[r]=next;el.dataset.selected=next;el.value=teamName(state.B,teamIndex);setNormalTeamColor(el,state.B.teamCount,teamIndex);updateB();
  if(advance)focusNextRank(m,r);
 }
-function clearRankCell(el){const m=Number(el.dataset.match),r=Number(el.dataset.rank),old=state.B.matches[m].teams[r]??'';if(old!==''){pushUndo({type:'cell',m,r,old});state.B.matches[m].teams[r]='';el.dataset.selected='';el.value='';el.dataset.teamColor='other';updateB();}}
+function clearRankCell(el){const m=Number(el.dataset.match),r=Number(el.dataset.rank),old=state.B.matches[m].teams[r]??'';if(old!==''){pushUndo({type:'cell',m,r,old});state.B.matches[m].teams[r]='';el.dataset.selected='';el.value='';el.removeAttribute('data-team-color');updateB();}}
 function undoLastB(){
  const action=undoStackB.pop();if(!action){showToast('取り消す操作がありません');return;}
  if(action.type==='cell'){state.B.matches[action.m].teams[action.r]=action.old;}
