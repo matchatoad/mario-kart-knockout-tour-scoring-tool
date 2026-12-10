@@ -248,7 +248,7 @@ body.overlay-mode #overall-wrapper textarea{font-size:20px!important}
 </head>
 <body>
 <div id="overall-wrapper">
-<header><h1>マリオカートワールド<br>サバイバルモード<br>自動得点集計ツール</h1><div class="version-label">Version 1.1.0</div><p>① ゲーム内配点　／　② 順位・配点集計　／　③ 個人点集計</p><div id="saveStatus" class="save-note">入力内容はこのブラウザに自動保存されます。</div><button type="button" id="copyObsUrlTop" class="header-url-button">OBS URLをコピー</button></header>
+<header><h1>マリオカートワールド<br>サバイバルモード<br>自動得点集計ツール</h1><div class="version-label">Version 1.1.1</div><p>① ゲーム内配点　／　② 順位・配点集計　／　③ 個人点集計</p><div id="saveStatus" class="save-note">入力内容はこのブラウザに自動保存されます。</div><button type="button" id="copyObsUrlTop" class="header-url-button">OBS URLをコピー</button></header>
 <main>
   <section class="panel obs-input-mode-panel" id="obsInputModePanel">
     <h2>OBS入力方式</h2>
@@ -385,7 +385,7 @@ D 0点
     <h2>各試合の個人順位入力</h2>
     <p class="note">チーム・プレイヤー名の順に表示します。各試合のラリー名と順位を入力してください。チーム割り当てはプレイヤーの並び順で自動的に決まります。</p>
     <div class="table-wrap" id="individualTableWrap"><table id="individualTable"><thead id="individualHead"></thead><tbody id="individualBody"></tbody></table></div>
-    <div class="actions"><button class="danger" id="clearC">個人順位を全リセット</button></div>
+    <div class="actions"><button class="danger" id="clearC">個人順位・ラリーを全リセット</button></div>
     <div id="individualSummary" class="status">順位を入力してください。</div>
   </div>
   <div class="panel hidden" id="checksPanelC"><h2>警告</h2><div id="checksC"></div></div>
@@ -414,6 +414,10 @@ D 0点
 
 <section id="changelog" class="panel help-panel">
   <h2>変更履歴</h2>
+  <h3>ver 1.1.1</h3>
+  <ul>
+    <li>軽微な問題点を修正</li>
+  </ul>
   <h3>ver 1.1.0</h3>
   <ul>
     <li>OBSに手動入力モードを追加</li>
@@ -1229,7 +1233,14 @@ $('individualTable').addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.classList.contains('rally-select'))updateRallyControl(e.target);});
 document.addEventListener('input',e=>{if(e.target.classList.contains('rally-custom'))updateCustomRallyInput(e.target);if(e.target.id==='bulkNames')updateBulkNamesPreview();});
-$('clearC').addEventListener('click',()=>{if(!confirm('個人点集計の全プレイヤーの順位入力をリセットしますか？'))return;state.C.players.forEach(p=>p.ranks=Array(state.C.matchCount).fill(''));renderIndividualTableC();updateC();showToast('個人順位をリセットしました');});
+$('clearC').addEventListener('click',()=>{
+ if(!confirm('個人点集計の全プレイヤーの順位入力と全試合のラリー名をリセットしますか？'))return;
+ state.C.players.forEach(p=>p.ranks=Array(state.C.matchCount).fill(''));
+ state.C.matches.forEach(match=>{match.rally='';});
+ renderIndividualTableC();
+ updateC();
+ showToast('個人点集計の順位・ラリー名をリセットしました');
+});
 // Section 1 editing: Enter moves down the score inputs, no spinner controls.
 $('gameTable').addEventListener('input',e=>{const el=e.target;const mi=Number(el.dataset.match);if(!Number.isInteger(mi)||!state.A.matches[mi])return;if(el.classList.contains('game-score')){state.A.matches[mi].scores[Number(el.dataset.team)]=el.value;updateA();}});
 function moveMatrixCell(table,selector,rowKey,colKey,el,dr,dc){
